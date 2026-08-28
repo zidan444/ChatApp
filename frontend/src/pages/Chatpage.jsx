@@ -28,42 +28,69 @@ import {
 } from "../store/chatSlice";
 
 import { searchUsers, clearUserSearch } from "../store/userSlice";
-import { motion } from "framer-motion";
-
+import {
+  setSoundEnabled,
+  getSoundEnabled,
+  playKeyPressSound,
+  playSendSound,
+  playBeepSound,
+} from "../utils/retroAudio";
 
 let socket;
+
+const themesList = [
+  { id: "synth", name: "CYBER_CYAN", color: "#00f3ff", desc: "Classic Synth Cyan" },
+  { id: "green", name: "MATRIX_GREEN", color: "#39ff14", desc: "Phosphor CRT Green" },
+  { id: "pink", name: "SYNTH_PINK", color: "#ff007f", desc: "Neon Magenta" },
+  { id: "amber", name: "AMBER_GOLD", color: "#ffb700", desc: "Vintage 80s Amber" },
+  { id: "purple", name: "NEON_PURPLE", color: "#a855f7", desc: "Vaporwave Purple" },
+  { id: "red", name: "BLOOD_RED", color: "#ff0033", desc: "Cyber Alert Red" },
+  { id: "ice", name: "ICE_BLUE", color: "#38bdf8", desc: "Frost Cyber Ice" },
+  { id: "solar", name: "SOLAR_GOLD", color: "#f59e0b", desc: "Solarized Gold" },
+];
 
 const Avatar = ({ src, fallback, size = 36 }) => {
   if (src) {
     return (
-      <img
-        src={src}
-        alt={fallback}
+      <div
+        className="avatar-hex"
         style={{
           width: size,
           height: size,
-          borderRadius: "999px",
-          objectFit: "cover",
-          border: "1px solid var(--border)",
-          background: "var(--glass-1)",
+          border: "1.5px solid var(--cyan)",
+          boxShadow: "0 0 8px var(--cyan-glow)",
+          background: "#04050a",
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          overflow: "hidden"
         }}
-      />
+      >
+        <img
+          src={src}
+          alt={fallback}
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+        />
+      </div>
     );
   }
 
   return (
     <div
+      className="avatar-hex"
       style={{
         width: size,
         height: size,
-        borderRadius: "999px",
-        background: "var(--glass-1)",
-        border: "1px solid var(--border)",
-        display: "flex",
+        background: "rgba(0, 243, 255, 0.12)",
+        border: "1.5px solid var(--cyan)",
+        color: "var(--cyan)",
+        boxShadow: "0 0 8px var(--cyan-glow)",
+        display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        fontWeight: 600,
-        fontSize: 14,
+        fontWeight: 700,
+        fontSize: size * 0.4,
+        fontFamily: "var(--font-mono)",
       }}
     >
       {fallback}
@@ -74,28 +101,23 @@ const Avatar = ({ src, fallback, size = 36 }) => {
 const InlineAlert = ({ type = "error", message, onClose }) => {
   if (!message) return null;
 
-  const palette =
-    type === "success"
-      ? { bg: "rgba(34,197,94,0.15)", border: "rgba(34,197,94,0.4)" }
-      : { bg: "rgba(248,113,113,0.12)", border: "rgba(239,68,68,0.4)" };
-
   return (
     <div
-      className="inline-alert"
       style={{
-        background: palette.bg,
-        border: `1px solid ${palette.border}`,
-        color: type === "success" ? "#bbf7d0" : "#fecaca",
+        background: type === "success" ? "rgba(57,255,20,0.15)" : "rgba(255,0,85,0.15)",
+        border: `1px solid ${type === "success" ? "var(--green)" : "var(--magenta)"}`,
+        color: type === "success" ? "var(--green)" : "var(--magenta)",
         padding: "10px 14px",
-        borderRadius: 10,
+        fontFamily: "var(--font-mono)",
+        fontSize: 12,
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
         gap: 12,
-        marginTop: 12,
+        margin: "10px 0",
       }}
     >
-      <span style={{ fontSize: 13 }}>{message}</span>
+      <span>⚠ {message}</span>
       {onClose && (
         <button
           onClick={onClose}
@@ -104,39 +126,14 @@ const InlineAlert = ({ type = "error", message, onClose }) => {
             border: "none",
             color: "inherit",
             cursor: "pointer",
-            fontSize: 16,
+            fontSize: 14,
           }}
-          aria-label="Dismiss message"
         >
           ✕
         </button>
       )}
     </div>
   );
-};
-
-const modalSearchListStyle = {
-  marginTop: 8,
-  border: "1px solid rgba(148, 163, 184, 0.25)",
-  borderRadius: 12,
-  background: "rgba(15, 23, 42, 0.7)",
-  maxHeight: 180,
-  overflowY: "auto",
-};
-
-const modalSearchRowStyle = {
-  width: "100%",
-  textAlign: "left",
-  padding: "8px 12px",
-  background: "transparent",
-  border: "none",
-  borderBottom: "1px solid rgba(71, 85, 105, 0.4)",
-  color: "#e2e8f0",
-  cursor: "pointer",
-  display: "flex",
-  flexDirection: "column",
-  gap: 2,
-  fontSize: 13,
 };
 
 const getEntityId = (entity) => {
@@ -154,8 +151,7 @@ const ChatPage = () => {
   const navigate = useNavigate();
 
   const { user, token } = useSelector((state) => state.auth);
-  const currentUserId = user?._id?.toString() || null;
-  console.log("AUTH USER >>>", user);
+  const currentUserId = getEntityId(user);
 
   const { chats, selectedChat, messages, loadingMessages } = useSelector(
     (state) => state.chat
@@ -171,20 +167,75 @@ const ChatPage = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [typingChatId, setTypingChatId] = useState(null);
   const [globalError, setGlobalError] = useState(null);
-  
-  // Theme state
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    const savedTheme = localStorage.getItem('chatAppTheme');
-    return savedTheme === 'dark';
+
+  // Futuristic Quantum HUD & Wallpaper States
+  const [crtEnabled, setCrtEnabled] = useState(true);
+  const [soundFxEnabled, setSoundFxEnabled] = useState(true);
+  const [cyberTheme, setCyberTheme] = useState("synth");
+  const [showPaletteModal, setShowPaletteModal] = useState(false);
+  const [matrixFxEnabled, setMatrixFxEnabled] = useState(false);
+  const [overclockEnabled, setOverclockEnabled] = useState(false);
+  const [cipherEnabled, setCipherEnabled] = useState(false);
+  const [quantumLatency, setQuantumLatency] = useState(4);
+  const [neuralCpuLoad, setNeuralCpuLoad] = useState(42);
+  const [currentTime, setCurrentTime] = useState("");
+  const [isLightMode, setIsLightMode] = useState(() => {
+    return localStorage.getItem("retroChatMode") === "light";
   });
 
-  // group create states
+  const [chatWallpaper, setChatWallpaper] = useState(() => {
+    return localStorage.getItem("retroChatWallpaper") || "doodles";
+  });
+
+  const wallpaperList = [
+    { id: "doodles", label: "📡 CYBER DOODLES" },
+    { id: "hex", label: "⬢ HEX MATRIX" },
+    { id: "circuit", label: "🔌 PCB CIRCUITS" },
+    { id: "dots", label: "🌌 STARFIELD GRID" }
+  ];
+
+  const cycleWallpaper = () => {
+    playBeepSound(1100);
+    const currentIndex = wallpaperList.findIndex((w) => w.id === chatWallpaper);
+    const nextWallpaper = wallpaperList[(currentIndex + 1) % wallpaperList.length].id;
+    setChatWallpaper(nextWallpaper);
+    localStorage.setItem("retroChatWallpaper", nextWallpaper);
+  };
+
+  const toggleLightMode = () => {
+    playBeepSound(1100);
+    const next = !isLightMode;
+    setIsLightMode(next);
+    localStorage.setItem("retroChatMode", next ? "light" : "dark");
+  };
+
+  // In-Chat Search State
+  const [showChatSearch, setShowChatSearch] = useState(false);
+  const [chatSearchKeyword, setChatSearchKeyword] = useState("");
+
+  // Pinned Message State
+  const [pinnedMessage, setPinnedMessage] = useState(
+    "📌 QUANTUM HUD PIN: Canal protocol active. Encryption layer RSA-4096. Bandwidth 56 Kbps."
+  );
+
+  // Message Reactions & Emoji Picker States
+  const [reactionsMap, setReactionsMap] = useState({});
+  const [activeReactionMsgId, setActiveReactionMsgId] = useState(null);
+  const [showInputEmojiPicker, setShowInputEmojiPicker] = useState(false);
+
+  // Call Console States
+  const [showCallModal, setShowCallModal] = useState(false);
+  const [callType, setCallType] = useState("video");
+  const [callTimer, setCallTimer] = useState(0);
+  const [isMuted, setIsMuted] = useState(false);
+  const [isVideoOff, setIsVideoOff] = useState(false);
+
+  // Group Create & Update States
   const [showGroupModal, setShowGroupModal] = useState(false);
   const [groupName, setGroupName] = useState("");
   const [selectedGroupUsers, setSelectedGroupUsers] = useState([]);
   const [createGroupError, setCreateGroupError] = useState(null);
 
-  // group update states
   const [showUpdateGroupModal, setShowUpdateGroupModal] = useState(false);
   const [currentGroupMembers, setCurrentGroupMembers] = useState([]);
   const [groupUpdateLoading, setGroupUpdateLoading] = useState(false);
@@ -195,64 +246,54 @@ const ChatPage = () => {
 
   const messagesEndRef = useRef(null);
   const typingTimeoutRef = useRef(null);
-  const fileInputRef = useRef(null);
 
-  // auto scroll to bottom on new messages
+  // Live quantum telemetry simulation
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setQuantumLatency(Math.floor(3 + Math.random() * 4));
+      setNeuralCpuLoad(Math.floor(38 + Math.random() * 10));
+    }, 3000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Call timer interval
+  useEffect(() => {
+    let timer;
+    if (showCallModal) {
+      timer = setInterval(() => {
+        setCallTimer((prev) => prev + 1);
+      }, 1000);
+    } else {
+      setCallTimer(0);
+    }
+    return () => clearInterval(timer);
+  }, [showCallModal]);
+
+  // Real-time clock
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const d = new Date();
+      setCurrentTime(d.toTimeString().split(" ")[0]);
+    }, 1000);
+    setCurrentTime(new Date().toTimeString().split(" ")[0]);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Auto scroll to bottom
   useEffect(() => {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, [messages]);
 
-  // log selected chat for debugging
-  useEffect(() => {
-    if (selectedChat) {
-      console.log("SELECTED CHAT >>>", JSON.stringify(selectedChat, null, 2));
-    }
-  }, [selectedChat]);
-
-  useEffect(() => {
-    if (!showGroupModal) {
-      setCreateGroupError(null);
-    }
-  }, [showGroupModal]);
-
-  useEffect(() => {
-    if (!showUpdateGroupModal) {
-      setUpdateGroupError(null);
-    }
-  }, [showUpdateGroupModal]);
-
-  useEffect(() => {
-    if (showGroupInfo && selectedChat && selectedChat._id) {
-      (async () => {
-        const res = await dispatch(fetchChats());
-        if (fetchChats.fulfilled.match(res)) {
-          const updated = (res.payload || []).find(
-            (c) => c._id === selectedChat._id
-          );
-          if (updated) {
-            dispatch(setSelectedChat(updated));
-          }
-        }
-      })();
-    }
-  }, [showGroupInfo]);
-
-  // log group chats to confirm shapes
-  useEffect(() => {
-    const groupChats = chats.filter((c) => c.isGroup);
-    console.log("GROUP CHATS >>>", groupChats);
-  }, [chats]);
-
-  // initial chats load
+  // Initial chats load
   useEffect(() => {
     if (token) {
       dispatch(fetchChats());
     }
   }, [token, dispatch]);
 
-  // socket setup
+  // Socket setup
   useEffect(() => {
     if (!token || !user) return;
 
@@ -278,11 +319,11 @@ const ChatPage = () => {
     });
 
     socket.on("messageReceived", (message) => {
-      const senderId =
-        message?.sender?._id || message?.sender || message?.senderId;
+      const senderId = getEntityId(message?.sender) || message?.senderId;
 
       if (senderId && senderId === currentUserId) return;
 
+      playBeepSound(1100, 0.08);
       dispatch(addIncomingMessage(message));
     });
 
@@ -292,14 +333,33 @@ const ChatPage = () => {
   }, [token, user, currentUserId, dispatch]);
 
   const handleSelectChat = (chat) => {
+    playBeepSound(900);
     dispatch(setSelectedChat(chat));
     dispatch(fetchMessages(chat._id));
+    setShowChatSearch(false);
+    setChatSearchKeyword("");
+    setActiveReactionMsgId(null);
     if (socket) {
       socket.emit("joinChat", chat._id);
     }
   };
 
+  const handleAddReaction = (msgId, emoji) => {
+    playBeepSound(1200);
+    setReactionsMap((prev) => ({
+      ...prev,
+      [msgId]: prev[msgId] ? [...prev[msgId], emoji] : [emoji],
+    }));
+    setActiveReactionMsgId(null);
+  };
+
+  const handleAppendInputEmoji = (emoji) => {
+    playKeyPressSound();
+    setMessageText((prev) => prev + emoji);
+  };
+
   const toggleUserInGroup = (u) => {
+    playBeepSound(700);
     const id = getEntityId(u);
     if (!id) return;
     const normalized = { ...u, _id: id };
@@ -317,6 +377,7 @@ const ChatPage = () => {
     e.preventDefault();
     if (!messageText.trim() || !selectedChat) return;
 
+    playSendSound();
     const res = await dispatch(
       sendMessage({
         chatId: selectedChat._id,
@@ -327,6 +388,7 @@ const ChatPage = () => {
     if (sendMessage.fulfilled.match(res)) {
       const newMessage = res.payload;
       setMessageText("");
+      setShowInputEmojiPicker(false);
       if (globalError) setGlobalError(null);
 
       if (socket && newMessage) {
@@ -338,6 +400,7 @@ const ChatPage = () => {
   };
 
   const handleTyping = (e) => {
+    playKeyPressSound();
     const value = e.target.value;
     setMessageText(value);
 
@@ -351,99 +414,17 @@ const ChatPage = () => {
 
     typingTimeoutRef.current = setTimeout(() => {
       socket.emit("typing", { chatId: selectedChat._id, typing: false });
-    }, 1500);
+    }, 2000);
   };
 
-  const handleLogout = () => {
-    dispatch(logout());
-  };
-
-  const toggleTheme = () => {
-    const newTheme = !isDarkMode;
-    setIsDarkMode(newTheme);
-    localStorage.setItem('chatAppTheme', newTheme ? 'dark' : 'light');
-    // Apply theme class to root element
-    if (newTheme) {
-      document.documentElement.classList.add('dark-theme');
-      document.documentElement.classList.remove('light-theme');
-    } else {
-      document.documentElement.classList.add('light-theme');
-      document.documentElement.classList.remove('dark-theme');
-    }
-  };
-
-  // Apply theme on mount
-  useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark-theme');
-      document.documentElement.classList.remove('light-theme');
-    } else {
-      document.documentElement.classList.add('light-theme');
-      document.documentElement.classList.remove('dark-theme');
-    }
-  }, [isDarkMode]);
-
-  const handleOpenGroupAvatarPicker = () => {
-    if (!selectedChat || !selectedChat.isGroup) return;
-    if (fileInputRef.current) fileInputRef.current.click();
-  };
-
-  const handleGroupAvatarChange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file || !selectedChat) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const base64 = reader.result;
-      const res = await dispatch(
-        updateGroupAvatar({ chatId: selectedChat._id, avatar: base64 })
-      );
-      if (!updateGroupAvatar.fulfilled.match(res)) {
-        setGlobalError(res.payload || "Failed to update group avatar.");
-      } else {
-        setGlobalError(null);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleLeaveGroup = async () => {
-    if (!selectedChat || !selectedChat.isGroup) return;
-    const res = await dispatch(leaveGroup(selectedChat._id));
-    if (!leaveGroup.fulfilled.match(res)) {
-      setGlobalError(res.payload || "Failed to leave group.");
-    } else {
-      setShowGroupInfo(false);
-    }
-  };
-
-  const handleDeleteGroup = async () => {
-    if (!selectedChat || !selectedChat.isGroup) return;
-    const confirmed = window.confirm("Delete this group for all members?");
-    if (!confirmed) return;
-    const res = await dispatch(deleteGroup(selectedChat._id));
-    if (!deleteGroup.fulfilled.match(res)) {
-      setGlobalError(res.payload || "Failed to delete group.");
-    } else {
-      setShowGroupInfo(false);
-    }
-  };
-
-  const handleMakeAdmin = async (userId) => {
-    if (!selectedChat || !selectedChat.isGroup) return;
-    const res = await dispatch(
-      addGroupAdmin({ chatId: selectedChat._id, userId })
-    );
-    if (!addGroupAdmin.fulfilled.match(res)) {
-      setGlobalError(res.payload || "Failed to add admin.");
-    } else {
-      setGlobalError(null);
-    }
-  };
-
-  // Normalized chat title helper
   const getChatTitleAndUser = (chat) => {
-    if (chat.isGroup) {
-      return { title: chat.name || "Group", primaryOther: null };
+    if (!chat) return { title: "", primaryOther: null };
+    if (!chat.isGroup) {
+      const other = (chat.participants || []).find(
+        (p) => getEntityId(p) !== currentUserId
+      );
+      const title = other ? other.name : "Chat";
+      return { title, primaryOther: other };
     }
     const others = (chat.participants || []).filter(
       (p) => getEntityId(p) !== currentUserId
@@ -454,15 +435,9 @@ const ChatPage = () => {
   };
 
   const getGroupAdminId = (chat) => getEntityId(chat?.groupAdmin);
-  const isCoAdmin = (chat, userId) => {
-    const ids = (chat?.admins || []).map((a) => getEntityId(a));
-    return ids.includes(userId);
-  };
 
-  // Open group edit modal
   const handleOpenUpdateGroupModal = () => {
     if (!selectedChat || !selectedChat.isGroup) return;
-
     setCurrentGroupMembers(selectedChat.participants || []);
     setSearchTerm("");
     dispatch(clearUserSearch());
@@ -492,24 +467,18 @@ const ChatPage = () => {
     }
   };
 
-  // toggle members in group update modal
   const toggleUserInUpdateGroup = (u) => {
+    playBeepSound(600);
     const userId = getEntityId(u);
-    if (!userId) {
-      setUpdateGroupError("Unable to identify selected user.");
-      return;
-    }
+    if (!userId) return;
     const isCurrentUser = userId === currentUserId;
     const normalized = { ...u, _id: userId };
 
     setCurrentGroupMembers((prev) => {
       const exists = prev.find((x) => getEntityId(x) === userId);
-
       if (exists) {
         if (isCurrentUser) {
-          setUpdateGroupError(
-            "You cannot remove yourself here. Implement 'Leave group' separately."
-          );
+          setUpdateGroupError("You cannot remove yourself here. Use 'Leave group'.");
           return prev;
         }
         return prev.filter((x) => getEntityId(x) !== userId);
@@ -521,7 +490,6 @@ const ChatPage = () => {
 
   const handleUpdateGroup = async (e) => {
     e.preventDefault();
-
     if (!selectedChat || !selectedChat.isGroup) return;
 
     if (currentGroupMembers.length < 2) {
@@ -550,14 +518,12 @@ const ChatPage = () => {
       dispatch(clearUserSearch());
       setSearchTerm("");
     } else {
-      setUpdateGroupError(
-        result.payload || "Failed to update group members."
-      );
+      setUpdateGroupError(result.payload || "Failed to update group members.");
     }
   };
 
-  // search input handler
   const handleSearchChange = (e) => {
+    playKeyPressSound();
     const value = e.target.value;
     setSearchTerm(value);
 
@@ -600,9 +566,9 @@ const ChatPage = () => {
         socket.emit("joinChat", chat._id);
       }
 
+      setShowGroupModal(false);
       setGroupName("");
       setSelectedGroupUsers([]);
-      setShowGroupModal(false);
       setSearchMode(false);
       dispatch(clearUserSearch());
       setSearchTerm("");
@@ -611,140 +577,227 @@ const ChatPage = () => {
     }
   };
 
-  return (
-    <div className={`chat-page-root ${isDarkMode ? 'dark-theme' : 'light-theme'}`}>
-      <input
-        type="file"
-        accept="image/*"
-        ref={fileInputRef}
-        style={{ display: "none" }}
-        onChange={handleGroupAvatarChange}
-      />
-      <div className="chat-window">
-        {/* LEFT PANEL */}
-        <aside className="chat-left-panel">
-          <header className="chat-left-header">
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-              <div
-                className="left-user-info"
-                onClick={() => navigate("/profile")}
-                style={{ cursor: "pointer", flex: 1 }}
-              >
-                <div className="left-avatar">
-                  <Avatar
-                    src={user?.avatar}
-                    fallback={user?.name?.charAt(0).toUpperCase()}
-                    size={50}
-                  />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div className="left-user-name">{user?.name}</div>
-                  <div className="left-user-phone">{user?.phone || user?.email}</div>
-                </div>
-              </div>
-              <button 
-                className="notification-bell theme-toggle-btn" 
-                onClick={toggleTheme}
-                title={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-              >
-                {isDarkMode ? "☀️" : "🌙"}
-              </button>
-            </div>
-            <div className="left-action-icons">
-              <button className="left-action-icon" title="Profile">👤</button>
-              <button className="left-action-icon" title="Microphone">🎤</button>
-              <button className="left-action-icon" title="Files">📁</button>
-            </div>
-            <div className="left-header-actions">
-              <button
-                style={{
-                  fontSize: 12,
-                  padding: "6px 12px",
-                  borderRadius: 20,
-                  border: "none",
-                  cursor: "pointer",
-                  background: "var(--teal)",
-                  color: "#ffffff",
-                  fontWeight: 500,
-                }}
-                onClick={() => {
-                  setShowGroupModal(true);
-                  setSearchMode(true);
-                  dispatch(clearUserSearch());
-                  setSearchTerm("");
-                  setCreateGroupError(null);
-                }}
-              >
-                + New Group
-              </button>
-              <button
-                className="logout-btn"
-                style={{
-                  fontSize: 12,
-                  padding: "6px 12px",
-                  borderRadius: 20,
-                  border: "none",
-                  cursor: "pointer",
-                  background: "#f0f0f0",
-                  color: "#333",
-                  fontWeight: 500,
-                }}
-                onClick={handleLogout}
-              >
-                Logout
-              </button>
-            </div>
-          </header>
+  const handleLeaveGroup = async () => {
+    if (!selectedChat || !selectedChat.isGroup) return;
+    const confirm = window.confirm("Are you sure you want to leave this group?");
+    if (!confirm) return;
 
-          <div className="chat-tabs">
-            <button className="chat-tab active">contacts</button>
-            <button className="chat-tab">groups</button>
+    const res = await dispatch(leaveGroup(selectedChat._id));
+    if (leaveGroup.fulfilled.match(res)) {
+      setShowGroupInfo(false);
+      setShowUpdateGroupModal(false);
+      dispatch(setSelectedChat(null));
+      dispatch(fetchChats());
+    } else {
+      setGlobalError(res.payload || "Failed to leave group.");
+    }
+  };
+
+  const handleDeleteGroup = async () => {
+    if (!selectedChat || !selectedChat.isGroup) return;
+    const confirm = window.confirm("Are you sure you want to delete this group?");
+    if (!confirm) return;
+
+    const res = await dispatch(deleteGroup(selectedChat._id));
+    if (deleteGroup.fulfilled.match(res)) {
+      setShowGroupInfo(false);
+      dispatch(setSelectedChat(null));
+      dispatch(fetchChats());
+    } else {
+      setGlobalError(res.payload || "Failed to delete group.");
+    }
+  };
+
+  const handleStartCall = (type) => {
+    playBeepSound(1300);
+    setCallType(type);
+    setIsMuted(false);
+    setIsVideoOff(false);
+    setShowCallModal(true);
+  };
+
+  const formatTimer = (sec) => {
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = (sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  };
+
+  // Cipher Scramble Helper
+  const cipherText = (text) => {
+    if (!cipherEnabled || !text) return text;
+    return text.replace(/[a-zA-Z0-9]/g, () =>
+      "0101#@$%&*!?/<>[]"[Math.floor(Math.random() * 18)]
+    );
+  };
+
+  const activeThemeObj = themesList.find((t) => t.id === cyberTheme) || themesList[0];
+  const themeClass = cyberTheme !== "synth" ? `theme-${cyberTheme}` : "";
+
+  const filteredMessages = messages.filter((msg) => {
+    if (!chatSearchKeyword.trim()) return true;
+    return msg.content?.toLowerCase().includes(chatSearchKeyword.trim().toLowerCase());
+  });
+
+  return (
+    <div
+      className={`chat-app-wrapper ${isLightMode ? "theme-light" : ""} ${themeClass} ${crtEnabled ? "crt-scanlines" : ""} ${overclockEnabled ? "overclock-mode" : ""}`}
+      style={{ height: "100vh" }}
+      onClick={() => setActiveReactionMsgId(null)}
+    >
+      {/* TOP FUTURISTIC QUANTUM TELEMETRY HUD BAR */}
+      <header className="retro-system-bar">
+        <div className="system-bar-brand">
+          <div className="system-status-dot" />
+          <span>QUANTUM-HUD OS // v4.0</span>
+          <span style={{ color: "var(--cyan)", fontSize: "11px", marginLeft: "6px" }}>[LATENCY: {quantumLatency}ms]</span>
+          <span style={{ color: "var(--amber)", fontSize: "11px" }}>[NEURAL: {neuralCpuLoad}%]</span>
+        </div>
+
+        <div className="system-bar-actions">
+          <span style={{ color: "var(--cyan)", marginRight: "4px" }}>TIME: {currentTime}</span>
+
+          {/* COLOR THEME DIAL BUTTON */}
+          <button
+            className="retro-chip-btn active"
+            onClick={(e) => {
+              e.stopPropagation();
+              playBeepSound(1000);
+              setShowPaletteModal(true);
+            }}
+            style={{
+              borderColor: activeThemeObj.color,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px"
+            }}
+            title="Open Color Palette Dial Matrix"
+          >
+            <span
+              style={{
+                width: "12px",
+                height: "12px",
+                borderRadius: "50%",
+                background: "conic-gradient(#00f3ff, #ff007f, #39ff14, #ffb700, #a855f7, #00f3ff)",
+                boxShadow: `0 0 6px ${activeThemeObj.color}`,
+                border: "1px solid #fff",
+                display: "inline-block"
+              }}
+            />
+            🎨 THEME COLOR ▾
+          </button>
+
+          {/* WALLPAPER PATTERN CYCLE BUTTON */}
+          <button
+            className="retro-chip-btn"
+            onClick={cycleWallpaper}
+            title="Cycle Chat Background Wallpaper Pattern"
+          >
+            🖼️ {wallpaperList.find((w) => w.id === chatWallpaper)?.label || "WALLPAPER"} ▾
+          </button>
+
+          <button
+            className={`retro-chip-btn ${crtEnabled ? "active" : ""}`}
+            onClick={() => {
+              playBeepSound(1000);
+              setCrtEnabled(!crtEnabled);
+            }}
+          >
+            [CRT: {crtEnabled ? "ON" : "OFF"}]
+          </button>
+
+          <button
+            className={`retro-chip-btn ${soundFxEnabled ? "active" : ""}`}
+            onClick={() => {
+              const next = !soundFxEnabled;
+              setSoundFxEnabled(next);
+              setSoundEnabled(next);
+              playBeepSound(1200);
+            }}
+          >
+            [SFX: {soundFxEnabled ? "ON" : "OFF"}]
+          </button>
+
+          <button
+            className="retro-chip-btn"
+            onClick={() => {
+              playBeepSound(900);
+              navigate("/profile");
+            }}
+            style={{ color: "var(--amber)", borderColor: "var(--amber)" }}
+          >
+            [DOSSIER]
+          </button>
+
+          <button
+            className="retro-chip-btn"
+            onClick={() => {
+              playBeepSound(500);
+              dispatch(logout());
+              navigate("/login");
+            }}
+            style={{ color: "var(--magenta)", borderColor: "var(--magenta)" }}
+          >
+            [EXIT]
+          </button>
+        </div>
+      </header>
+
+      {/* MAIN CHAT APPLICATION CONTAINER */}
+      <div className="chat-app-root">
+        {/* LEFT TERMINAL CONTACT DIRECTORY */}
+        <aside className="chat-sidebar hud-card">
+          <div className="sidebar-header">
+            <span className="sidebar-title">[ SYSTEM_NODES ]</span>
+            <button
+              className="retro-chip-btn"
+              onClick={() => {
+                playBeepSound(1100);
+                setShowGroupModal(true);
+              }}
+            >
+              + NEW GROUP
+            </button>
           </div>
 
           <div className="sidebar-search-wrapper">
-            <span className="sidebar-search-icon">🔍</span>
             <input
               type="text"
-              placeholder="Type name to find contact"
+              placeholder="RADAR_SCAN> Type user alias..."
               className="sidebar-search"
               value={searchTerm}
               onChange={handleSearchChange}
             />
           </div>
 
-          {/* LIST AREA: search results OR chat list */}
           <div className="chat-list">
             {searchMode ? (
               userSearchLoading ? (
-                <p className="sidebar-empty">Searching…</p>
+                <p style={{ padding: "16px", fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--cyan)" }}>
+                  SCANNING FREQUENCY NODES...
+                </p>
               ) : searchResults.length === 0 ? (
-                <p className="sidebar-empty">No users found</p>
+                <p style={{ padding: "16px", fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--magenta)" }}>
+                  NO OPERATOR NODES FOUND
+                </p>
               ) : (
                 searchResults.map((u, idx) => {
                   const candidateId = getEntityId(u);
                   const isSelected = showUpdateGroupModal
-                    ? currentGroupMembers.some(
-                        (x) => getEntityId(x) === candidateId
-                      )
-                    : selectedGroupUsers.some(
-                        (x) => getEntityId(x) === candidateId
-                      );
+                    ? currentGroupMembers.some((x) => getEntityId(x) === candidateId)
+                    : selectedGroupUsers.some((x) => getEntityId(x) === candidateId);
 
                   const clickHandler = showGroupModal
                     ? () => toggleUserInGroup(u)
                     : showUpdateGroupModal
                     ? () => toggleUserInUpdateGroup(u)
                     : async () => {
+                        playBeepSound(1000);
                         const res = await dispatch(accessChat(u._id));
                         if (accessChat.fulfilled.match(res)) {
                           const chat = res.payload;
                           dispatch(setSelectedChat(chat));
                           dispatch(fetchMessages(chat._id));
-
-                          if (socket) {
-                            socket.emit("joinChat", chat._id);
-                          }
-
+                          if (socket) socket.emit("joinChat", chat._id);
                           setSearchMode(false);
                           setSearchTerm("");
                           dispatch(clearUserSearch());
@@ -752,24 +805,16 @@ const ChatPage = () => {
                       };
 
                   return (
-                    <motion.div
+                    <div
                       key={candidateId || u.email || `user-${idx}`}
-                      className={`chat-list-item-2 ${
-                        isSelected ? "selected" : ""
-                      }`}
+                      className={`chat-list-item-2 ${isSelected ? "active" : ""}`}
                       onClick={clickHandler}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.15, ease: "easeOut" }}
-                      whileHover={{ scale: 1.01 }}
                     >
-                      <div className="chat-list-avatar">
-                        <Avatar
-                          src={u.avatar}
-                          fallback={u.name?.charAt(0).toUpperCase()}
-                          size={36}
-                        />
-                      </div>
+                      <Avatar
+                        src={u.avatar}
+                        fallback={u.name?.charAt(0).toUpperCase()}
+                        size={36}
+                      />
                       <div className="chat-list-body">
                         <div className="chat-list-top">
                           <span className="chat-list-name">{u.name}</span>
@@ -778,14 +823,16 @@ const ChatPage = () => {
                           <span className="chat-list-preview">{u.email}</span>
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   );
                 })
               )
             ) : (
               <>
                 {chats.length === 0 ? (
-                  <p className="sidebar-empty">No chats yet</p>
+                  <p style={{ padding: "16px", fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--text-muted)" }}>
+                    NO ACTIVE COMMS CANALS
+                  </p>
                 ) : (
                   chats.map((chat, index) => {
                     const isGroup = chat.isGroup;
@@ -797,50 +844,53 @@ const ChatPage = () => {
                       onlineUsers.includes(getEntityId(primaryOther));
 
                     return (
-                      <motion.div
+                      <div
                         key={`${chat._id}-${index}`}
                         className={`chat-list-item-2 ${
-                          selectedChat && selectedChat._id === chat._id
-                            ? "active"
-                            : ""
+                          selectedChat && selectedChat._id === chat._id ? "active" : ""
                         }`}
                         onClick={() => handleSelectChat(chat)}
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.15, ease: "easeOut" }}
-                        whileHover={{ scale: 1.01 }}
                       >
-                        <div className="chat-list-avatar">
+                        <div style={{ position: "relative" }}>
                           <Avatar
                             src={isGroup ? chat.avatar || null : primaryOther?.avatar}
                             fallback={displayTitle.charAt(0).toUpperCase()}
-                            size={36}
+                            size={38}
                           />
+                          {isOnline && (
+                            <span
+                              style={{
+                                position: "absolute",
+                                bottom: "0",
+                                right: "0",
+                                width: "9px",
+                                height: "9px",
+                                background: "var(--green)",
+                                border: "1px solid #000",
+                                boxShadow: "0 0 8px var(--green)",
+                                borderRadius: "50%"
+                              }}
+                            />
+                          )}
                         </div>
+
                         <div className="chat-list-body">
                           <div className="chat-list-top">
-                            <span className="chat-list-name">
-                              {displayTitle}
-                            </span>
+                            <span className="chat-list-name">{displayTitle}</span>
                             {chat.latestMessage && (
                               <span className="chat-list-time">
-                                {formatMessageTime(
-                                  chat.latestMessage.createdAt
-                                )}
+                                [{formatMessageTime(chat.latestMessage.createdAt)}]
                               </span>
                             )}
                           </div>
                           <div className="chat-list-bottom">
                             <span className="chat-list-preview">
                               {isTyping && typingChatId === chat._id
-                                ? "typing..."
+                                ? ">>> TRANSMITTING..."
                                 : chat.latestMessage
-                                ? chat.latestMessage.content
-                                : "Start conversation"}
+                                ? cipherText(chat.latestMessage.content)
+                                : "STANDBY..."}
                             </span>
-                            {selectedChat && selectedChat._id === chat._id && (
-                              <span className="chat-list-item-menu">⋮</span>
-                            )}
                             {chat.unreadCount > 0 && (
                               <span className="chat-list-unread">
                                 {chat.unreadCount}
@@ -848,7 +898,7 @@ const ChatPage = () => {
                             )}
                           </div>
                         </div>
-                      </motion.div>
+                      </div>
                     );
                   })
                 )}
@@ -857,116 +907,207 @@ const ChatPage = () => {
           </div>
         </aside>
 
-        {/* RIGHT PANEL */}
-        <main className="chat-right-panel">
+        {/* RIGHT SCI-FI DATA STREAM PANEL */}
+        <main className="chat-right-panel hud-card">
           {selectedChat ? (
             <>
-              {/* HEADER */}
+              {/* CHAT HEADER */}
               <header className="chat-right-header">
                 {(() => {
-                  const { title, primaryOther } =
-                    getChatTitleAndUser(selectedChat);
+                  const { title, primaryOther } = getChatTitleAndUser(selectedChat);
                   const isGroup = selectedChat.isGroup;
                   const isOnline =
                     !isGroup &&
                     primaryOther &&
                     onlineUsers.includes(getEntityId(primaryOther));
 
-                  if (isGroup) {
-                    const headerTitle = selectedChat.name || title;
-                    const memberCount = selectedChat.participants?.length || 0;
-                    
-                    return (
-                      <>
-                        <div
-                          className="right-header-left group-header-clickable"
-                          onClick={() => setShowGroupInfo(true)}
-                          style={{ cursor: "pointer" }}
-                        >
-                          <div className="right-avatar">
-                            <Avatar
-                              src={selectedChat.avatar || null}
-                              fallback={headerTitle.charAt(0).toUpperCase()}
-                              size={48}
-                            />
-                          </div>
-                          <div>
-                            <div className="right-name-row">
-                              <span className="right-name">{headerTitle}</span>
-                            </div>
-                            <span className="right-phone">
-                              {memberCount} member{memberCount === 1 ? "" : "s"}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="right-header-actions">
-                          <button className="right-header-btn" title="Video call">📹</button>
-                          <button className="right-header-btn" title="Voice call">🎤</button>
-                          <button className="right-header-btn" title="Media">🖼️</button>
-                        </div>
-                      </>
-                    );
-                  }
+                  const headerTitle = isGroup ? selectedChat.name || title : title;
+                  const subtitleText = isGroup
+                    ? `${selectedChat.participants?.length || 0} OPERATORS IN FREQUENCY`
+                    : isOnline
+                    ? "[● STATUS: ONLINE]"
+                    : "[● STATUS: OFFLINE]";
 
                   return (
                     <>
-                      <div className="right-header-left">
-                        <div className="right-avatar">
-                          <Avatar
-                            src={primaryOther?.avatar}
-                            fallback={title.charAt(0).toUpperCase()}
-                            size={48}
-                          />
-                        </div>
+                      <div
+                        className="right-header-left"
+                        onClick={() => {
+                          if (isGroup) {
+                            playBeepSound(900);
+                            setShowGroupInfo(true);
+                          }
+                        }}
+                        style={{ cursor: isGroup ? "pointer" : "default" }}
+                      >
+                        <Avatar
+                          src={isGroup ? selectedChat.avatar : primaryOther?.avatar}
+                          fallback={headerTitle.charAt(0).toUpperCase()}
+                          size={44}
+                        />
                         <div>
-                          <div className="right-name-row">
-                            <span className="right-name">{title}</span>
-                          </div>
-                          <span className="right-phone">
-                            {primaryOther?.phone || primaryOther?.email || ""}
-                          </span>
+                          <div className="right-name">{headerTitle}</div>
+                          <span className="right-phone">{subtitleText}</span>
                         </div>
                       </div>
+
                       <div className="right-header-actions">
-                        <button className="right-header-btn" title="Video call">📹</button>
-                        <button className="right-header-btn" title="Voice call">🎤</button>
-                        <button className="right-header-btn" title="Media">🖼️</button>
+                        <button
+                          className="right-header-btn"
+                          title="In-Chat Search"
+                          onClick={() => {
+                            playBeepSound(1000);
+                            setShowChatSearch(!showChatSearch);
+                          }}
+                        >
+                          🔍 {showChatSearch ? "[HIDE SEARCH]" : "[SEARCH]"}
+                        </button>
+                        <button
+                          className="right-header-btn"
+                          title="Simulate Video Link"
+                          onClick={() => handleStartCall("video")}
+                        >
+                          📹 [VIDEO_LINK]
+                        </button>
+                        <button
+                          className="right-header-btn"
+                          title="Simulate Audio Call"
+                          onClick={() => handleStartCall("voice")}
+                        >
+                          🎤 [AUDIO_FREQ]
+                        </button>
                       </div>
                     </>
                   );
                 })()}
               </header>
 
-              {/* MESSAGES */}
-              <section className="chat-right-body">
+              {/* PINNED MESSAGE BANNER */}
+              {pinnedMessage && (
+                <div style={{
+                  padding: "8px 16px",
+                  background: "rgba(0, 243, 255, 0.08)",
+                  borderBottom: "1px solid var(--panel-border)",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "12px",
+                  color: "var(--cyan)",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center"
+                }}>
+                  <span>{pinnedMessage}</span>
+                  <button
+                    onClick={() => setPinnedMessage("")}
+                    style={{ background: "none", border: "none", color: "var(--cyan)", cursor: "pointer" }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
+
+              {/* IN-CHAT SEARCH INPUT BAR */}
+              {showChatSearch && (
+                <div style={{
+                  padding: "10px 20px",
+                  background: "#04050a",
+                  borderBottom: "1px solid var(--cyan)"
+                }}>
+                  <input
+                    type="text"
+                    placeholder="Search in message log..."
+                    className="sidebar-search"
+                    value={chatSearchKeyword}
+                    onChange={(e) => {
+                      playKeyPressSound();
+                      setChatSearchKeyword(e.target.value);
+                    }}
+                  />
+                </div>
+              )}
+
+              {/* MESSAGES DISPLAY CONTAINER WITH FUTURISTIC WALLPAPER */}
+              <section className={`chat-right-body crt-flicker chat-wallpaper-${chatWallpaper}`}>
+                {matrixFxEnabled && (
+                  <div style={{
+                    position: "absolute",
+                    inset: 0,
+                    opacity: 0.15,
+                    pointerEvents: "none",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "14px",
+                    color: "var(--cyan)",
+                    lineHeight: "1.2",
+                    overflow: "hidden"
+                  }}>
+                    {`010101010101010101010101010101010101010101010101010101010101\nCYBER_CANAL_FREQUENCY_STABLE_PACKETS_OK_0101010101010101\n010101010101010101010101010101010101010101010101010101010101`}
+                  </div>
+                )}
+
                 <InlineAlert
                   message={globalError}
                   onClose={() => setGlobalError(null)}
                 />
+
                 {loadingMessages ? (
-                  <p className="muted-text">Loading messages…</p>
-                ) : messages.length === 0 ? (
-                  <div className="chat-empty-hero">
-                    <div className="chat-empty-icon">💬</div>
-                    <h2>Start your conversation</h2>
-                    <p className="muted-text">
-                      This is the beginning of your chat. Send a message to
-                      start chatting.
+                  <p style={{ fontFamily: "var(--font-mono)", fontSize: "13px", color: "var(--cyan)" }}>
+                    FETCHING ENCRYPTED MESSAGES...
+                  </p>
+                ) : filteredMessages.length === 0 ? (
+                  <div style={{
+                    textAlign: "center",
+                    margin: "auto",
+                    padding: "40px",
+                    border: "1px dashed var(--panel-border)",
+                    background: "rgba(0, 243, 255, 0.02)"
+                  }}>
+                    <div style={{ fontSize: "36px", marginBottom: "12px" }}>💬</div>
+                    <h2 className="modal-title">CANAL ESTABLISHED</h2>
+                    <p style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--text-muted)" }}>
+                      {chatSearchKeyword ? "NO MESSAGES MATCH YOUR SEARCH" : "TRANSMIT A PACKET TO BEGIN COMMUNICATION."}
                     </p>
                   </div>
                 ) : (
-                  <div className="chat-messages">
-                    {messages.map((msg, index) => {
-                      const isOwn =
-                        getEntityId(msg.sender) === currentUserId;
+                  <div style={{ display: "flex", flexDirection: "column", gap: "16px", width: "100%" }}>
+                    {filteredMessages.map((msg, index) => {
+                      const senderId = getEntityId(msg.sender);
+                      const isOwn = Boolean(currentUserId && senderId && currentUserId === senderId);
                       const { primaryOther } = getChatTitleAndUser(selectedChat);
+                      const reactions = reactionsMap[msg._id] || [];
+                      const isReactionActive = activeReactionMsgId === msg._id;
 
                       return (
                         <div
                           key={`${msg._id}-${index}`}
                           className={`message-row ${isOwn ? "own" : "other"}`}
-                          style={!isOwn ? { alignItems: "flex-start", gap: "8px" } : {}}
+                          style={{
+                            alignSelf: isOwn ? "flex-end" : "flex-start",
+                            flexDirection: isOwn ? "row-reverse" : "row",
+                            marginLeft: isOwn ? "auto" : "0",
+                            marginRight: isOwn ? "0" : "auto",
+                            maxWidth: "75%",
+                            display: "flex",
+                            alignItems: "flex-end",
+                            gap: "10px",
+                            position: "relative",
+                          }}
                         >
+                          {/* HOVER & CLICK EMOJI REACTION BAR */}
+                          <div className={`hover-reaction-bar ${isReactionActive ? "visible" : ""}`}>
+                            {["🔥", "⚡", "❤️", "👍", "💯", "🤖", "🎉", "🚀", "✨", "😍"].map((emoji) => (
+                              <button
+                                key={emoji}
+                                type="button"
+                                className="reaction-btn"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleAddReaction(msg._id, emoji);
+                                }}
+                              >
+                                {emoji}
+                              </button>
+                            ))}
+                          </div>
+
                           {!isOwn && (
                             <Avatar
                               src={msg.sender?.avatar || primaryOther?.avatar || null}
@@ -974,10 +1115,42 @@ const ChatPage = () => {
                               size={32}
                             />
                           )}
+
                           <div className="message-bubble">
-                            <div className="message-text">{msg.content}</div>
+                            <div style={{
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "9px",
+                              color: "var(--text-muted)",
+                              marginBottom: "4px",
+                              letterSpacing: "0.05em"
+                            }}>
+                              {!isOwn && selectedChat.isGroup
+                                ? `[${msg.sender?.name || "OPERATOR"} // PKT:#${(index + 10).toString(16).toUpperCase()}]`
+                                : `[PKT:#${(index + 10).toString(16).toUpperCase()} // SH-512]`}
+                            </div>
+
+                            <div className="message-text">
+                              {cipherText(msg.content)}
+                            </div>
+
+                            {/* REACTION BADGES DISPLAY */}
+                            {reactions.length > 0 && (
+                              <div className="message-reactions-badge">
+                                {reactions.map((r, i) => (
+                                  <span key={i} style={{
+                                    background: "rgba(0, 243, 255, 0.15)",
+                                    border: "1px solid var(--cyan)",
+                                    padding: "2px 6px",
+                                    fontSize: "11px"
+                                  }}>
+                                    {r}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+
                             <div className="message-meta">
-                              <span>{formatMessageTime(msg.createdAt)}</span>
+                              <span>[{formatMessageTime(msg.createdAt)}]</span>
                             </div>
                           </div>
                         </div>
@@ -985,19 +1158,10 @@ const ChatPage = () => {
                     })}
 
                     {isTyping && typingChatId === selectedChat._id && (
-                      <div className="message-row other" style={{ alignItems: "flex-start", gap: "8px" }}>
-                        {(() => {
-                          const { primaryOther } = getChatTitleAndUser(selectedChat);
-                          return (
-                            <Avatar
-                              src={primaryOther?.avatar || null}
-                              fallback={primaryOther?.name?.charAt(0)?.toUpperCase() || "?"}
-                              size={32}
-                            />
-                          );
-                        })()}
-                        <div className="message-bubble">
-                          <div className="typing-indicator">Typing...</div>
+                      <div className="message-row other" style={{ alignSelf: "flex-start" }}>
+                        <Avatar fallback="..." size={32} />
+                        <div className="message-bubble" style={{ color: "var(--cyan)" }}>
+                          <span className="crt-flicker">{">>> OPERATOR IS TYPING... ▌"}</span>
                         </div>
                       </div>
                     )}
@@ -1007,536 +1171,456 @@ const ChatPage = () => {
                 )}
               </section>
 
-              {/* INPUT */}
-              <form className="chat-bottom-input" onSubmit={handleSendMessage}>
-                <button type="button" className="emoji-btn" title="Emoji">
-                  😊
+              {/* QUICK TERMINAL COMMAND CHIPS */}
+              <div style={{
+                padding: "6px 20px",
+                background: "#04050a",
+                borderTop: "1px solid var(--panel-border)",
+                display: "flex",
+                gap: "8px",
+                alignItems: "center"
+              }}>
+                <button
+                  className="retro-chip-btn"
+                  onClick={() => {
+                    playBeepSound();
+                    setMessageText("/status");
+                  }}
+                >
+                  /STATUS
                 </button>
+                <button
+                  className="retro-chip-btn"
+                  onClick={() => {
+                    playBeepSound();
+                    setMessageText("/help");
+                  }}
+                >
+                  /HELP
+                </button>
+                <button
+                  className="retro-chip-btn"
+                  onClick={() => {
+                    playBeepSound();
+                    setMessageText("/synth");
+                  }}
+                >
+                  /SYNTH
+                </button>
+
+                {/* EMOJI BAR QUICK TOGGLE */}
+                <button
+                  className={`retro-chip-btn ${showInputEmojiPicker ? "active" : ""}`}
+                  onClick={() => {
+                    playBeepSound();
+                    setShowInputEmojiPicker(!showInputEmojiPicker);
+                  }}
+                  style={{ marginLeft: "auto" }}
+                >
+                  😊 QUICK EMOJIS ▾
+                </button>
+              </div>
+
+              {/* EMOJI SELECTOR BAR */}
+              {showInputEmojiPicker && (
+                <div style={{
+                  padding: "8px 20px",
+                  background: "#080a12",
+                  borderTop: "1px solid var(--cyan)",
+                  display: "flex",
+                  gap: "10px",
+                  overflowX: "auto"
+                }}>
+                  {["😊", "👍", "🔥", "❤️", "💯", "🎉", "🚀", "✨", "🤖", "⚡", "😎", "👏", "😍", "💬"].map((emoji) => (
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={() => handleAppendInputEmoji(emoji)}
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        fontSize: "20px",
+                        cursor: "pointer",
+                        transition: "transform 0.15s"
+                      }}
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* MESSAGE INPUT FORM */}
+              <form className="chat-bottom-input" onSubmit={handleSendMessage}>
                 <input
                   type="text"
-                  placeholder="Write a message..."
+                  placeholder="SYS_INPUT> Transmit message packet..."
                   value={messageText}
                   onChange={handleTyping}
                 />
-                <button 
-                  type="submit" 
-                  disabled={!messageText.trim()} 
+                <button
+                  type="submit"
+                  disabled={!messageText.trim()}
                   className="send-btn"
-                  title="Send"
                 >
-                  ➤
+                  TRANSMIT ➤
                 </button>
               </form>
             </>
           ) : (
-            <div className="chat-right-empty">
-              <div className="chat-empty-icon">💬</div>
-              <h2>Welcome to ChatVerse</h2>
-              <p className="muted-text">
-                Select a chat on the left or search for a user to start a new
-                one.
+            <div style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              height: "100%",
+              padding: "40px",
+              textAlign: "center"
+            }}>
+              <div style={{
+                fontSize: "48px",
+                marginBottom: "16px",
+                textShadow: "0 0 18px var(--cyan)"
+              }}>
+                💻
+              </div>
+              <h2 className="modal-title crt-glow" style={{ fontSize: "24px" }}>
+                QUANTUM-HUD OS // TERMINAL READY
+              </h2>
+              <p style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "13px",
+                color: "var(--text-muted)",
+                maxWidth: "400px",
+                marginTop: "8px"
+              }}>
+                SELECT A NODE FROM THE LEFT DIRECTORY OR RUN A USER SEARCH TO INITIATE AN ENCRYPTED CANAL.
               </p>
             </div>
           )}
         </main>
       </div>
 
-     {/* GROUP MODAL (Create) */}
-{showGroupModal && (
-  <div className="modal-backdrop">
-    <div className="modal-card modal-card-wide">
-      <h3 className="modal-title">Create new group</h3>
-      <p className="modal-subtitle">
-        Choose a group name and add at least 2 members.
-      </p>
-      <InlineAlert
-        message={createGroupError}
-        onClose={() => setCreateGroupError(null)}
-      />
-
-      <form onSubmit={handleCreateGroup}>
-        <div className="form-group">
-          <label className="form-label">Group name</label>
-          <input
-            type="text"
-            placeholder="E.g. College Friends"
-            value={groupName}
-            onChange={(e) => setGroupName(e.target.value)}
-            className="group-name-input"
-          />
-        </div>
-
-        <div className="form-group">
-          <label className="form-label">Add members</label>
-          <input
-            type="text"
-            placeholder="Search users..."
-            value={searchTerm}
-            onChange={handleSearchChange}
-            className="group-name-input"
-          />
-          {searchMode && (
-            <div className="search-results-list" style={modalSearchListStyle}>
-              {userSearchLoading ? (
-                <p className="muted-text small">Searching…</p>
-              ) : searchResults.length === 0 ? (
-                <p className="muted-text small">No users found</p>
-              ) : (
-                searchResults.slice(0, 6).map((u) => {
-                  const userId = getEntityId(u);
-                  const alreadySelected = selectedGroupUsers.some(
-                    (x) => getEntityId(x) === userId
-                  );
-
-                  return (
-                    <button
-                      type="button"
-                      key={userId || u.email}
-                      className={`search-result-row ${
-                        alreadySelected ? "disabled" : ""
-                      }`}
-                      style={{
-                        ...modalSearchRowStyle,
-                        opacity: alreadySelected ? 0.5 : 1,
-                      }}
-                      onClick={() => toggleUserInGroup(u)}
-                      disabled={alreadySelected}
-                    >
-                      <span>{u.name}</span>
-                      <span className="muted-text small">{u.email}</span>
-                    </button>
-                  );
-                })
-              )}
+      {/* PALETTE MATRIX DIAL MODAL */}
+      {showPaletteModal && (
+        <div className="modal-backdrop" onClick={() => setShowPaletteModal(false)}>
+          <div className="modal-card hud-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "600px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <h3 className="modal-title crt-glow">🎨 CYBER PALETTE DIAL MATRIX</h3>
+              <button className="btn-secondary" onClick={() => setShowPaletteModal(false)} style={{ padding: "4px 8px" }}>
+                ✕
+              </button>
             </div>
-          )}
-        </div>
+            <p className="modal-subtitle">Select an active color palette preset for the entire OS interface</p>
 
-        <div className="form-group">
-          <label className="form-label">Selected members</label>
-          {selectedGroupUsers.length === 0 ? (
-            <p className="muted-text small">
-              Use the search box above to add members.
-            </p>
-          ) : (
-            <div className="chip-list">
-              {selectedGroupUsers.map((u) => {
-                const userId = getEntityId(u);
+            <div className="palette-grid">
+              {themesList.map((theme) => {
+                const isActive = cyberTheme === theme.id;
                 return (
-                  <div key={userId || u.email} className="chip">
-                  <span className="chip-avatar">
-                    {u.name?.charAt(0).toUpperCase()}
-                  </span>
-                  <span className="chip-label">{u.name}</span>
-                    <button
-                      type="button"
-                      className="chip-remove"
-                      onClick={() =>
-                        setSelectedGroupUsers((prev) => {
-                          const next = prev.filter(
-                            (x) => getEntityId(x) !== userId
-                          );
-                          if (
-                            createGroupError &&
-                            next.length >= 2 &&
-                            groupName.trim()
-                          ) {
-                            setCreateGroupError(null);
-                          }
-                          return next;
-                        })
-                      }
-                    >
-                    ✕
-                  </button>
+                  <div
+                    key={theme.id}
+                    className={`palette-card ${isActive ? "active" : ""}`}
+                    onClick={() => {
+                      playBeepSound(1100);
+                      setCyberTheme(theme.id);
+                    }}
+                  >
+                    <div
+                      className="palette-ring"
+                      style={{ background: theme.color, borderColor: isActive ? "#fff" : theme.color }}
+                    />
+                    <span className="palette-name" style={{ color: theme.color }}>{theme.name}</span>
                   </div>
                 );
               })}
             </div>
-          )}
-        </div>
 
-        <div className="modal-actions spaced">
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => {
-              setShowGroupModal(false);
-              setSelectedGroupUsers([]);
-              setGroupName("");
-              setSearchMode(false);
-              dispatch(clearUserSearch());
-              setSearchTerm("");
-              setCreateGroupError(null);
-            }}
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="btn-primary"
-            disabled={
-              !groupName.trim() || selectedGroupUsers.length < 2
-            }
-          >
-            Create group
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-)}
-
-
-   {/* GROUP UPDATE MODAL (Edit Members) */}
-{showUpdateGroupModal && selectedChat && selectedChat.isGroup && (
-  <div className="modal-backdrop">
-    <div className="modal-card modal-card-wide">
-      <h3 className="modal-title">
-        Manage group members
-      </h3>
-      <p className="modal-subtitle">
-        {selectedChat.name || "Group"} •{" "}
-        {currentGroupMembers.length} member
-        {currentGroupMembers.length === 1 ? "" : "s"}
-      </p>
-      <InlineAlert
-        message={updateGroupError}
-        onClose={() => setUpdateGroupError(null)}
-      />
-
-      <div className="form-group">
-        <label className="form-label">Add members</label>
-        <input
-          type="text"
-          placeholder="Search users..."
-          value={searchTerm}
-          onChange={handleSearchChange}
-          className="group-name-input"
-        />
-        {searchMode && (
-          <div className="search-results-list" style={modalSearchListStyle}>
-            {userSearchLoading ? (
-              <p className="muted-text small">Searching…</p>
-            ) : searchResults.length === 0 ? (
-              <p className="muted-text small">No users found</p>
-            ) : (
-              searchResults.slice(0, 6).map((u) => {
-                const userId = getEntityId(u);
-                const alreadySelected = currentGroupMembers.some(
-                  (x) => getEntityId(x) === userId
-                );
-
-                return (
-                  <button
-                    type="button"
-                    key={userId || u.email}
-                    className={`search-result-row ${
-                      alreadySelected ? "disabled" : ""
-                    }`}
-                      style={{
-                        ...modalSearchRowStyle,
-                        opacity: alreadySelected ? 0.5 : 1,
-                      }}
-                    onClick={() => toggleUserInUpdateGroup(u)}
-                    disabled={alreadySelected}
-                  >
-                    <span>{u.name}</span>
-                    <span className="muted-text small">{u.email}</span>
-                  </button>
-                );
-              })
-            )}
+            <div style={{ marginTop: "24px", textAlign: "right" }}>
+              <button className="btn-primary" onClick={() => setShowPaletteModal(false)}>
+                APPLY PALETTE
+              </button>
+            </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
-      <div className="form-group">
-        <label className="form-label">Members</label>
-        {currentGroupMembers.length === 0 ? (
-          <p className="muted-text small">
-            No members? That should not happen.
-          </p>
-        ) : (
-          <div className="member-list">
-            {currentGroupMembers.map((u) => {
-              const adminId = getGroupAdminId(selectedChat);
-              const userId = getEntityId(u);
-              const isYou = userId === currentUserId;
-              const isAdmin = adminId && adminId === userId;
-              const coAdmin = isCoAdmin(selectedChat, userId);
+      {/* SIMULATED AUDIO / VIDEO CALL CONSOLE MODAL */}
+      {showCallModal && (
+        <div className="modal-backdrop">
+          <div className="call-modal hud-card">
+            <h3 className="modal-title crt-glow">
+              {callType === "video" ? "📹 VIDEO COMM FREQUENCY" : "🎤 AUDIO COMM FREQUENCY"}
+            </h3>
+            <p style={{ fontFamily: "var(--font-mono)", fontSize: "13px", color: "var(--cyan)", marginTop: "6px" }}>
+              ENCRYPTED FREQUENCY: 844.2 MHz // DURATION: {formatTimer(callTimer)}
+            </p>
 
-              return (
+            {/* AUDIO SPECTRUM ANIMATION */}
+            <div className="audio-spectrum-container">
+              {[0.4, 0.8, 0.3, 0.9, 0.5, 0.7, 1.0, 0.4, 0.8, 0.6].map((speed, i) => (
                 <div
-                  key={userId || u.email}
-                  className="member-row"
+                  key={i}
+                  className="spectrum-bar"
+                  style={{ animationDuration: `${speed + 0.3}s` }}
+                />
+              ))}
+            </div>
+
+            <div style={{ display: "flex", justifyContent: "center", gap: "12px", marginTop: "20px" }}>
+              <button
+                className={`btn-secondary ${isMuted ? "btn-danger" : ""}`}
+                onClick={() => {
+                  playBeepSound();
+                  setIsMuted(!isMuted);
+                }}
+              >
+                {isMuted ? "🔇 UNMUTE MIC" : "🎤 MUTE MIC"}
+              </button>
+
+              {callType === "video" && (
+                <button
+                  className={`btn-secondary ${isVideoOff ? "btn-danger" : ""}`}
                   onClick={() => {
-                    if (isYou) return; // cannot remove yourself here
-                    toggleUserInUpdateGroup(u);
-                  }}
-                  style={{
-                    cursor: isYou ? "default" : "pointer",
+                    playBeepSound();
+                    setIsVideoOff(!isVideoOff);
                   }}
                 >
-                  <div className="member-main">
-                    <div className="member-avatar">
-                      {u.name?.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="member-text">
-                      <div className="member-name">
-                        {u.name}
-                        {isYou && <span className="tag you-tag">You</span>}
-                        {(isAdmin || coAdmin) && (
-                          <span className="tag admin-tag">Admin</span>
-                        )}
-                      </div>
-                      <div className="member-email">{u.email}</div>
-                    </div>
-                  </div>
+                  {isVideoOff ? "📹 ENABLE CAM" : "📹 DISABLE CAM"}
+                </button>
+              )}
 
-                  {!isYou && (
-                    <button
-                      type="button"
-                      className="member-remove-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleUserInUpdateGroup(u);
-                      }}
-                    >
-                      Remove
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-        <p className="muted-text small" style={{ marginTop: 6 }}>
-          Use the search box above to add users. Click a member (except you) to
-          mark them for removal.
-        </p>
-      </div>
-
-      <div className="modal-actions spaced">
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={() => {
-            setShowUpdateGroupModal(false);
-            setCurrentGroupMembers([]);
-            setSearchMode(false);
-            dispatch(clearUserSearch());
-            setSearchTerm("");
-              setUpdateGroupError(null);
-          }}
-        >
-          Cancel
-        </button>
-        <button
-          type="button"
-          className="btn-danger-outline"
-          onClick={handleLeaveGroup}
-        >
-          Leave group
-        </button>
-        <button
-          type="submit"
-          className="btn-primary"
-          onClick={handleUpdateGroup}
-          disabled={
-            groupUpdateLoading || currentGroupMembers.length < 2
-          }
-        >
-          {groupUpdateLoading ? "Updating..." : "Save changes"}
-        </button>
-      </div>
-    </div>
-  </div>
-)}
-
-{/* EDIT GROUP MODAL (Name & Avatar) */}
-{showEditGroupModal && selectedChat && selectedChat.isGroup && (
-  <div className="modal-backdrop">
-    <div className="modal-card">
-      <h3 className="modal-title">Edit group</h3>
-      <p className="modal-subtitle">{selectedChat.name || "Group"}</p>
-
-      <div className="form-group" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <Avatar
-          src={selectedChat.avatar || null}
-          fallback={(selectedChat.name || "G").charAt(0).toUpperCase()}
-          size={44}
-        />
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={handleOpenGroupAvatarPicker}
-        >
-          Change avatar
-        </button>
-      </div>
-
-      <div className="form-group">
-        <label className="form-label">Group name</label>
-        <input
-          type="text"
-          placeholder="Enter group name"
-          value={editGroupName}
-          onChange={(e) => setEditGroupName(e.target.value)}
-          className="group-name-input"
-        />
-      </div>
-
-      <div className="modal-actions spaced">
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={() => setShowEditGroupModal(false)}
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          className="btn-primary"
-          onClick={handleSaveEditGroup}
-          disabled={!editGroupName.trim()}
-        >
-          Save changes
-        </button>
-      </div>
-    </div>
-  </div>
-)}
-
-{/* GROUP INFO SIDE PANEL */}
-{showGroupInfo && selectedChat && selectedChat.isGroup && (
-  <div className="side-panel-backdrop" onClick={() => setShowGroupInfo(false)}>
-    <motion.div
-      className="side-panel"
-      onClick={(e) => e.stopPropagation()}
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.18, ease: "easeOut" }}
-    >
-      <div className="side-panel-header">
-        <div className="side-panel-avatar">
-          <Avatar
-            src={selectedChat.avatar || null}
-            fallback={(selectedChat.name || "G")
-              .charAt(0)
-              .toUpperCase()}
-            size={44}
-          />
-        </div>
-        <div className="side-panel-title-block">
-          <h3 className="side-panel-title">
-            {selectedChat.name || "Group"}
-          </h3>
-          <p className="side-panel-subtitle">
-            {selectedChat.participants?.length || 0} members
-          </p>
-        </div>
-        <button
-          className="side-panel-close"
-          onClick={() => setShowGroupInfo(false)}
-        >
-          ✕
-        </button>
-      </div>
-
-      <div className="side-panel-section">
-        <h4 className="side-panel-section-title">Members</h4>
-        <div className="member-list compact">
-          {(selectedChat.participants || []).map((u) => {
-            const adminId = getGroupAdminId(selectedChat);
-            const userId = getEntityId(u);
-            const isYou = userId === currentUserId;
-            const isAdmin = adminId && adminId === userId;
-            const coAdmin = isCoAdmin(selectedChat, userId);
-            const requesterIsAdmin =
-              getGroupAdminId(selectedChat) === currentUserId ||
-              isCoAdmin(selectedChat, currentUserId);
-            const isMember = (selectedChat.participants || []).some(
-              (p) => getEntityId(p) === userId
-            );
-
-            return (
-              <div
-                key={getEntityId(u) || u.email}
-                className="member-row compact"
+              <button
+                className="btn-danger"
+                onClick={() => {
+                  playBeepSound(500);
+                  setShowCallModal(false);
+                }}
               >
-                <div className="member-main">
-                  <div className="member-avatar small">
-                    {u.name?.charAt(0).toUpperCase()}
+                🔴 DISCONNECT CALL
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CREATE GROUP CRT MODAL */}
+      {showGroupModal && (
+        <div className="modal-backdrop">
+          <div className="modal-card hud-card">
+            <h3 className="modal-title crt-glow">CREATE NEW GROUP CANAL</h3>
+            <p className="modal-subtitle">Choose canal title and select operator nodes</p>
+            <InlineAlert
+              message={createGroupError}
+              onClose={() => setCreateGroupError(null)}
+            />
+
+            <form onSubmit={handleCreateGroup}>
+              <div className="auth-field" style={{ marginBottom: "14px" }}>
+                <label>GROUP TITLE</label>
+                <input
+                  type="text"
+                  placeholder="E.g. Synthwave Squad"
+                  value={groupName}
+                  onChange={(e) => {
+                    playKeyPressSound();
+                    setGroupName(e.target.value);
+                  }}
+                  className="sidebar-search"
+                />
+              </div>
+
+              <div className="auth-field" style={{ marginBottom: "14px" }}>
+                <label>ADD OPERATOR NODES</label>
+                <input
+                  type="text"
+                  placeholder="Search user alias..."
+                  value={searchTerm}
+                  onChange={handleSearchChange}
+                  className="sidebar-search"
+                />
+                {searchMode && (
+                  <div style={{
+                    maxHeight: "150px",
+                    overflowY: "auto",
+                    background: "#04050a",
+                    border: "1px solid var(--cyan)",
+                    marginTop: "6px"
+                  }}>
+                    {searchResults.map((u) => (
+                      <button
+                        type="button"
+                        key={u._id}
+                        onClick={() => toggleUserInGroup(u)}
+                        style={{
+                          width: "100%",
+                          padding: "8px",
+                          textAlign: "left",
+                          background: "transparent",
+                          border: "none",
+                          color: "#fff",
+                          fontFamily: "var(--font-mono)",
+                          fontSize: "12px",
+                          cursor: "pointer",
+                          borderBottom: "1px solid var(--panel-border)"
+                        }}
+                      >
+                        + {u.name} ({u.email})
+                      </button>
+                    ))}
                   </div>
-                  <div className="member-text">
-                    <div className="member-name">
-                      {u.name}
-                      {isYou && <span className="tag you-tag">You</span>}
-                      {(isAdmin || coAdmin) && (
-                        <span className="tag admin-tag">Admin</span>
-                      )}
-                    </div>
-                    <div className="member-email">{u.email}</div>
-                  </div>
-                </div>
-                {requesterIsAdmin && userId && isMember && !isYou && !(isAdmin || coAdmin) && (
-                  <button
-                    type="button"
-                    className="member-remove-btn"
-                    onClick={() => handleMakeAdmin(userId)}
-                  >
-                    Make admin
-                  </button>
                 )}
               </div>
-            );
-          })}
+
+              <div className="modal-actions" style={{ display: "flex", gap: "10px", marginTop: "20px" }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setShowGroupModal(false)}
+                >
+                  CANCEL
+                </button>
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  disabled={!groupName.trim() || selectedGroupUsers.length < 2}
+                >
+                  CREATE CANAL
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className="side-panel-footer">
-        {((getGroupAdminId(selectedChat) === currentUserId) || isCoAdmin(selectedChat, currentUserId)) ? (
-          <>
-            <button
-              className="btn-primary full-width"
-              onClick={() => {
-                setShowGroupInfo(false);
-                handleOpenUpdateGroupModal();
-              }}
-            >
-              Edit members
-            </button>
-            <button
-              className="btn-secondary full-width"
-              onClick={() => {
-                setShowGroupInfo(false);
-                handleOpenEditGroupModal();
-              }}
-            >
-              Edit group
-            </button>
-            <button
-              className="btn-danger full-width"
-              onClick={handleDeleteGroup}
-            >
-              Delete group
-            </button>
-          </>
-        ) : (
-          <button
-            className="btn-danger full-width"
-            onClick={handleLeaveGroup}
+      {/* EDIT GROUP CRT MODAL */}
+      {showEditGroupModal && selectedChat && selectedChat.isGroup && (
+        <div className="modal-backdrop">
+          <div className="modal-card hud-card">
+            <h3 className="modal-title crt-glow">EDIT CANAL SETTINGS</h3>
+            <p className="modal-subtitle">{selectedChat.name || "Group"}</p>
+
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "14px" }}>
+              <Avatar
+                src={selectedChat.avatar || null}
+                fallback={(selectedChat.name || "G").charAt(0).toUpperCase()}
+                size={44}
+              />
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {}}
+              >
+                [UPDATE AVATAR]
+              </button>
+            </div>
+
+            <div className="auth-field">
+              <label>CANAL TITLE</label>
+              <input
+                type="text"
+                value={editGroupName}
+                onChange={(e) => {
+                  playKeyPressSound();
+                  setEditGroupName(e.target.value);
+                }}
+                className="sidebar-search"
+              />
+            </div>
+
+            <div style={{ display: "flex", gap: "10px", marginTop: "20px" }}>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setShowEditGroupModal(false)}
+              >
+                CANCEL
+              </button>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={handleSaveEditGroup}
+              >
+                SAVE CANAL
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* GROUP INFO SIDE DRAWER */}
+      {showGroupInfo && selectedChat && selectedChat.isGroup && (
+        <div className="modal-backdrop" onClick={() => setShowGroupInfo(false)}>
+          <div
+            className="modal-card hud-card"
+            onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: "420px" }}
           >
-            Leave group
-          </button>
-        )}
-      </div>
-    </motion.div>
-  </div>
-)}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+              <h3 className="modal-title crt-glow">{selectedChat.name || "Group"}</h3>
+              <button
+                className="btn-secondary"
+                onClick={() => setShowGroupInfo(false)}
+                style={{ padding: "4px 8px" }}
+              >
+                ✕
+              </button>
+            </div>
 
+            <p style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--cyan)", marginBottom: "14px" }}>
+              MEMBERS ({selectedChat.participants?.length || 0}):
+            </p>
 
+            <div style={{ maxHeight: "200px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "8px" }}>
+              {(selectedChat.participants || []).map((u) => {
+                const adminId = getGroupAdminId(selectedChat);
+                const userId = getEntityId(u);
+                const isYou = userId === currentUserId;
+                const isAdmin = adminId && adminId === userId;
+
+                return (
+                  <div
+                    key={getEntityId(u) || u.email}
+                    style={{
+                      padding: "8px",
+                      background: "rgba(0, 243, 255, 0.05)",
+                      border: "1px solid var(--panel-border)",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center"
+                    }}
+                  >
+                    <span style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "#fff" }}>
+                      {u.name} {isYou && "[YOU]"} {isAdmin && "[ADMIN]"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "20px" }}>
+              {getGroupAdminId(selectedChat) === currentUserId && (
+                <>
+                  <button
+                    className="btn-secondary"
+                    onClick={() => {
+                      setShowGroupInfo(false);
+                      handleOpenEditGroupModal();
+                    }}
+                  >
+                    EDIT CANAL TITLE & AVATAR
+                  </button>
+                  <button className="btn-danger" onClick={handleDeleteGroup}>
+                    DELETE CANAL
+                  </button>
+                </>
+              )}
+              <button className="btn-danger" onClick={handleLeaveGroup}>
+                LEAVE CANAL
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

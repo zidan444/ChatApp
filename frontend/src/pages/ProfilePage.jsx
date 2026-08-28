@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchProfile, updateProfile, logout } from "../store/authSlice";
 import { useNavigate } from "react-router-dom";
+import { playBeepSound, playKeyPressSound } from "../utils/retroAudio";
 
 const ProfilePage = () => {
   const dispatch = useDispatch();
@@ -14,11 +15,11 @@ const ProfilePage = () => {
     email: "",
     currentPassword: "",
     newPassword: "",
-    avatar:"",
+    avatar: "",
   });
 
   const [successMsg, setSuccessMsg] = useState("");
-  const [avatarPreview, setAvatarPreview] = useState(null); // local preview
+  const [avatarPreview, setAvatarPreview] = useState(null);
 
   useEffect(() => {
     if (!token) {
@@ -35,29 +36,17 @@ const ProfilePage = () => {
         avatar: user.avatar || "",
       }));
       setAvatarPreview(user.avatar || null);
-      // if backend has avatar URL, you can use user.avatar here
-    
     }
   }, [token, user, dispatch, navigate]);
 
-  useEffect(() => {
-    if (user) {
-      setForm((f) => ({
-        ...f,
-        name: user.name || "",
-        email: user.email || "",
-        avatar: user.avatar || "",
-      }));
-    setAvatarPreview(user.avatar || null);
-    }
-  }, [user]);
-
   const handleChange = (e) => {
+    playKeyPressSound();
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleAvatarChange = (e) => {
+    playBeepSound(1000);
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -68,13 +57,11 @@ const ProfilePage = () => {
       setForm((f) => ({ ...f, avatar: base64 }));
     };
     reader.readAsDataURL(file);
-
-    // later you can append this `file` to FormData
-    // and send to backend to actually save avatar
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    playBeepSound(1200);
     setSuccessMsg("");
 
     const payload = {
@@ -88,11 +75,10 @@ const ProfilePage = () => {
       payload.newPassword = form.newPassword;
     }
 
-    // if you later support avatar, this will change to FormData
     const result = await dispatch(updateProfile(payload));
 
     if (updateProfile.fulfilled.match(result)) {
-      setSuccessMsg("Profile updated successfully");
+      setSuccessMsg("OPERATOR DOSSIER UPDATED SUCCESSFULLY");
       setForm((f) => ({
         ...f,
         currentPassword: "",
@@ -101,16 +87,6 @@ const ProfilePage = () => {
     }
   };
 
-  const handleGoBack = () => {
-    navigate("/chats");
-  };
-
-  const handleLogout = () => {
-    dispatch(logout());
-    navigate("/login");
-  };
-
-  // helper to show initials when no avatar
   const initials = (form.name || user?.name || "U")
     .trim()
     .split(" ")
@@ -119,128 +95,228 @@ const ProfilePage = () => {
     .slice(0, 2);
 
   return (
-    <div className="profile-root">
-      <div className="profile-card">
-        {/* Top bar */}
-        <div className="profile-top-bar">
-          <button className="profile-back-btn" onClick={handleGoBack}>
-            ← Back
+    <div className="profile-root crt-scanlines">
+      <div className="profile-card hud-card">
+        {/* Top Control Header */}
+        <div style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          borderBottom: "1.5px solid var(--cyan)",
+          paddingBottom: "14px",
+          marginBottom: "24px"
+        }}>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => {
+              playBeepSound(800);
+              navigate("/chats");
+            }}
+          >
+            ← BACK TO TERMINAL
           </button>
-          <button className="profile-logout-btn" onClick={handleLogout}>
-            Logout
+          <button
+            type="button"
+            className="btn-danger"
+            onClick={() => {
+              playBeepSound(500);
+              dispatch(logout());
+              navigate("/login");
+            }}
+          >
+            DISCONNECT [LOGOUT]
           </button>
         </div>
 
-        {/* Avatar + header */}
-        <div className="profile-header">
-          <div className="profile-avatar-row">
-            <div className="profile-avatar-wrapper">
+        {/* Cyber Agent Header */}
+        <div style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "24px",
+          marginBottom: "28px"
+        }}>
+          <div style={{ position: "relative" }}>
+            <div
+              className="avatar-hex"
+              style={{
+                width: "84px",
+                height: "84px",
+                border: "2px solid var(--cyan)",
+                boxShadow: "0 0 20px var(--cyan-glow)",
+                background: "#04050a",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "28px",
+                fontFamily: "var(--font-mono)",
+                color: "var(--cyan)",
+                overflow: "hidden"
+              }}
+            >
               {avatarPreview ? (
                 <img
                   src={avatarPreview}
-                  alt="Avatar preview"
-                  className="profile-avatar-img"
+                  alt="Avatar Preview"
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
                 />
               ) : (
-                <div className="profile-avatar-fallback">
-                  {initials}
-                </div>
+                initials
               )}
-              <button
-                type="button"
-                className="profile-avatar-edit-btn"
-                onClick={() => document.getElementById("avatar-input").click()}
-              >
-                Change
-              </button>
-              <input
-                id="avatar-input"
-                type="file"
-                accept="image/*"
-                style={{ display: "none" }}
-                onChange={handleAvatarChange}
-              />
             </div>
+            <label
+              htmlFor="avatarUpload"
+              style={{
+                position: "absolute",
+                bottom: "-6px",
+                right: "-6px",
+                background: "var(--cyan)",
+                color: "#000",
+                fontSize: "11px",
+                fontFamily: "var(--font-mono)",
+                fontWeight: 700,
+                padding: "2px 6px",
+                cursor: "pointer",
+                boxShadow: "0 0 8px var(--cyan)"
+              }}
+            >
+              📷 EDIT
+            </label>
+            <input
+              id="avatarUpload"
+              type="file"
+              accept="image/*"
+              style={{ display: "none" }}
+              onChange={handleAvatarChange}
+            />
+          </div>
 
-            <div>
-              <div className="profile-tag">Account</div>
-              <h1 className="profile-title">Profile settings</h1>
-              <p className="profile-subtitle">
-                Update your name, email and password. Your changes apply to the whole chat app.
-              </p>
-            </div>
+          <div>
+            <h2 className="auth-title crt-glow" style={{ fontSize: "22px" }}>
+              {form.name || "AGENT DOSSIER"}
+            </h2>
+            <p style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--cyan)" }}>
+              ID: {user?._id || "OPERATOR_01"} // SECURITY CLEARANCE: LEVEL 5
+            </p>
+            <p style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--text-muted)", marginTop: "4px" }}>
+              NEURAL SYNC: 99.8% // RSA-4096 CANAL SECURED
+            </p>
           </div>
         </div>
 
-        {/* Form */}
-        <form className="profile-form" onSubmit={handleSubmit}>
-          <div className="profile-field">
-            <label className="profile-label">Name</label>
-            <input
-              type="text"
-              name="name"
-              className="profile-input"
-              placeholder="Your name"
-              value={form.name}
-              onChange={handleChange}
-              required
-            />
+        {/* Status Alerts */}
+        {error && (
+          <div style={{
+            background: "rgba(255, 0, 85, 0.15)",
+            border: "1px solid var(--magenta)",
+            color: "var(--magenta)",
+            padding: "10px 14px",
+            fontFamily: "var(--font-mono)",
+            fontSize: "12px",
+            marginBottom: "16px"
+          }}>
+            ⚠ DOSSIER ERROR: {error}
           </div>
+        )}
 
-          <div className="profile-field">
-            <label className="profile-label">Email</label>
-            <input
-              type="email"
-              name="email"
-              className="profile-input"
-              placeholder="Your email"
-              value={form.email}
-              onChange={handleChange}
-              required
-            />
+        {successMsg && (
+          <div style={{
+            background: "rgba(57, 255, 20, 0.15)",
+            border: "1px solid var(--green)",
+            color: "var(--green)",
+            padding: "10px 14px",
+            fontFamily: "var(--font-mono)",
+            fontSize: "12px",
+            marginBottom: "16px"
+          }}>
+            ✓ {successMsg}
           </div>
+        )}
 
-          <div className="profile-password-section">
-            <div className="profile-password-heading">
-              Change password (optional)
-            </div>
-
-            <div className="profile-password-inputs">
+        {/* Update Form */}
+        <form onSubmit={handleSubmit} className="auth-form">
+          <div className="auth-field">
+            <label htmlFor="name">OPERATOR ALIAS (NAME)</label>
+            <div className="auth-input-wrapper">
+              <span className="auth-input-icon">👤</span>
               <input
-                type="password"
-                name="currentPassword"
-                className="profile-input"
-                placeholder="Current password"
-                value={form.currentPassword}
+                id="name"
+                type="text"
+                name="name"
+                value={form.name}
                 onChange={handleChange}
-              />
-              <input
-                type="password"
-                name="newPassword"
-                className="profile-input"
-                placeholder="New password"
-                value={form.newPassword}
-                onChange={handleChange}
+                required
               />
             </div>
+          </div>
 
-            <div className="profile-password-hint">
-              Leave these fields empty if you do not want to change your password.
+          <div className="auth-field">
+            <label htmlFor="email">FREQUENCY ADDRESS (EMAIL)</label>
+            <div className="auth-input-wrapper">
+              <span className="auth-input-icon">✉</span>
+              <input
+                id="email"
+                type="email"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+                required
+              />
             </div>
           </div>
 
-          {error && <p className="profile-error-text">{error}</p>}
-          {successMsg && (
-            <p className="profile-success-text">{successMsg}</p>
-          )}
+          <div style={{
+            borderTop: "1px dashed var(--panel-border)",
+            paddingTop: "16px",
+            marginTop: "10px"
+          }}>
+            <p style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--cyan)", marginBottom: "14px" }}>
+              CHANGE SECURITY CIPHER (OPTIONAL)
+            </p>
 
-          <button
-            type="submit"
-            className="profile-save-btn"
-            disabled={loading}
-          >
-            {loading ? "Saving..." : "Save changes"}
-          </button>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+              <div className="auth-field">
+                <label htmlFor="currentPassword">CURRENT CIPHER</label>
+                <div className="auth-input-wrapper">
+                  <span className="auth-input-icon">🔑</span>
+                  <input
+                    id="currentPassword"
+                    type="password"
+                    name="currentPassword"
+                    placeholder="••••••••"
+                    value={form.currentPassword}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+
+              <div className="auth-field">
+                <label htmlFor="newPassword">NEW CIPHER</label>
+                <div className="auth-input-wrapper">
+                  <span className="auth-input-icon">🔒</span>
+                  <input
+                    id="newPassword"
+                    type="password"
+                    name="newPassword"
+                    placeholder="••••••••"
+                    value={form.newPassword}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ marginTop: "24px", textAlign: "right" }}>
+            <button
+              type="submit"
+              className="auth-primary-btn"
+              disabled={loading}
+              style={{ width: "auto", padding: "12px 28px" }}
+            >
+              {loading ? "SAVING DOSSIER..." : "SAVE DOSSIER DATA ➤"}
+            </button>
+          </div>
         </form>
       </div>
     </div>
