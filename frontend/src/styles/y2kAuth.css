@@ -762,3 +762,142 @@
     animation: none !important;
   }
 }
+
+/* =========================================================
+   SIGN UP (REGISTER) DISTINCT SCENE & MIRRORED LAYOUT
+   ========================================================= */
+.y2k-container-register {
+  grid-template-columns: 1fr minmax(340px, 460px);
+}
+
+.y2k-reg-titlebar {
+  background: linear-gradient(90deg, #9FC5F9 0%, #C8A0E8 55%, #F7C4DE 100%);
+}
+
+.y2k-register-scene {
+  position: relative;
+  width: 100%;
+  min-height: 490px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 12px 0;
+  animation: y2kSceneIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.y2k-reg-art-window {
+  width: 390px;
+  max-width: 88%;
+  z-index: 2;
+}
+
+.y2k-reg-art-frame {
+  margin: 8px;
+  border: 2px solid var(--y2k-outline);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #D9C5FA;
+}
+
+.y2k-reg-art-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.y2k-perks-window {
+  position: absolute;
+  bottom: 18px;
+  right: 10px;
+  width: 248px;
+  z-index: 4;
+}
+
+.y2k-perks-body {
+  margin: 8px;
+  padding: 10px 12px;
+  background: #FFFDF8;
+  border: 2px solid var(--y2k-outline);
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.y2k-perk-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: "Space Mono", monospace;
+  font-size: 11px;
+  color: var(--y2k-text);
+}
+
+.y2k-perk-star {
+  color: #8E44AD;
+  font-weight: 700;
+}
+
+.y2k-reg-badge-pill {
+  position: absolute;
+  top: 12px;
+  right: 26px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: linear-gradient(90deg, #FFF0D6 0%, #F7C4DE 100%);
+  border: 2.5px solid var(--y2k-outline);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--y2k-outline);
+  font-family: "Space Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--y2k-outline);
+}
+
+.y2k-reg-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #39E079;
+  border: 1.5px solid var(--y2k-outline);
+}
+
+@media (max-width: 1024px) {
+  .y2k-container-register {
+    grid-template-columns: 1fr minmax(320px, 430px);
+  }
+
+  .y2k-reg-art-window {
+    width: 330px;
+  }
+
+  .y2k-perks-window {
+    width: 224px;
+    right: 0;
+  }
+}
+
+@media (max-width: 820px) {
+  .y2k-container-register {
+    grid-template-columns: 1fr;
+  }
+
+  .y2k-register-scene {
+    min-height: auto;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .y2k-reg-art-window {
+    width: 260px;
+    max-width: 100%;
+  }
+
+  .y2k-perks-window,
+  .y2k-reg-badge-pill {
+    display: none;
+  }
+}
