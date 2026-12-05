@@ -901,3 +901,60 @@
     display: none;
   }
 }
+
+@media (max-width: 640px) {
+  .y2k-input {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .y2k-auth-page {
+    padding: 14px 10px 24px;
+  }
+
+  .y2k-window {
+    box-shadow: 4px 4px 0 var(--y2k-outline);
+  }
+
+  .y2k-window-title {
+    font-size: 18px;
+  }
+
+  .y2k-auth-body {
+    margin: 7px;
+    padding: 16px 14px;
+  }
+
+  .y2k-heading {
+    font-size: 28px;
+  }
+
+  .y2k-scene {
+    min-height: 175px;
+  }
+
+  .y2k-bust-wrapper {
+    width: 148px;
+    max-width: 148px;
+  }
+
+  .y2k-reg-art-window {
+    width: 225px;
+  }
+}
+
+@media (max-height: 700px) and (min-width: 821px) {
+  .y2k-auth-page {
+    padding: 16px 20px;
+  }
+
+  .y2k-scene,
+  .y2k-register-scene {
+    min-height: 430px;
+  }
+
+  .y2k-bust-wrapper {
+    width: 280px;
+  }
+}

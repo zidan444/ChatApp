@@ -126,14 +126,7 @@ const ProfilePage = () => {
 
         <div style={{ padding: "24px" }}>
           {/* Top Control Header */}
-          <div style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            borderBottom: "2px dashed rgba(41, 35, 58, 0.25)",
-            paddingBottom: "14px",
-            marginBottom: "22px"
-          }}>
+          <div className="profile-top-actions">
             <button
               type="button"
               className="btn-secondary"
@@ -158,12 +151,7 @@ const ProfilePage = () => {
           </div>
 
           {/* Profile Header */}
-          <div style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "22px",
-            marginBottom: "24px"
-          }}>
+          <div className="profile-hero-row">
             <div style={{ position: "relative" }}>
               <div
                 className="avatar-hex"
@@ -309,7 +297,7 @@ const ProfilePage = () => {
               Change Password (Optional)
             </p>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+            <div className="profile-password-grid">
               <div className="auth-field">
                 <label htmlFor="currentPassword">Current Password</label>
                 <div className="auth-input-wrapper">
