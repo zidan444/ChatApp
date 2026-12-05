@@ -27,7 +27,7 @@ import {
   renameGroup,
 } from "../store/chatSlice";
 
-import { searchUsers, clearUserSearch } from "../store/userSlice";
+import { searchUsers, clearUserSearch, fetchAllUsers } from "../store/userSlice";
 import {
   setSoundEnabled,
   getSoundEnabled,
@@ -156,7 +156,7 @@ const ChatPage = () => {
   const { chats, selectedChat, messages, loadingMessages } = useSelector(
     (state) => state.chat
   );
-  const { searchResults, loading: userSearchLoading } = useSelector(
+  const { searchResults, loading: userSearchLoading, allUsers, loadingAllUsers } = useSelector(
     (state) => state.users
   );
 
@@ -286,10 +286,11 @@ const ChatPage = () => {
     }
   }, [messages]);
 
-  // Initial chats load
+  // Initial chats & registered users load
   useEffect(() => {
     if (token) {
       dispatch(fetchChats());
+      dispatch(fetchAllUsers());
     }
   }, [token, dispatch]);
 
@@ -829,79 +830,174 @@ const ChatPage = () => {
               )
             ) : (
               <>
-                {chats.length === 0 ? (
-                  <p style={{ padding: "16px", fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--text-muted)" }}>
-                    NO ACTIVE COMMS CANALS
-                  </p>
-                ) : (
-                  chats.map((chat, index) => {
-                    const isGroup = chat.isGroup;
-                    const { title, primaryOther } = getChatTitleAndUser(chat);
-                    const displayTitle = isGroup ? chat.name || title : title;
-                    const isOnline =
-                      !isGroup &&
-                      primaryOther &&
-                      onlineUsers.includes(getEntityId(primaryOther));
+                {(() => {
+                  const existingDirectUserIds = new Set(
+                    chats
+                      .filter((c) => !c.isGroup)
+                      .flatMap((c) => c.participants || [])
+                      .map((p) => getEntityId(p))
+                      .filter((id) => id && id !== currentUserId)
+                  );
 
+                  const otherRegisteredUsers = (allUsers || []).filter((u) => {
+                    const uid = getEntityId(u);
+                    return uid && uid !== currentUserId && !existingDirectUserIds.has(uid);
+                  });
+
+                  if (chats.length === 0 && otherRegisteredUsers.length === 0) {
                     return (
-                      <div
-                        key={`${chat._id}-${index}`}
-                        className={`chat-list-item-2 ${
-                          selectedChat && selectedChat._id === chat._id ? "active" : ""
-                        }`}
-                        onClick={() => handleSelectChat(chat)}
-                      >
-                        <div style={{ position: "relative" }}>
-                          <Avatar
-                            src={isGroup ? chat.avatar || null : primaryOther?.avatar}
-                            fallback={displayTitle.charAt(0).toUpperCase()}
-                            size={38}
-                          />
-                          {isOnline && (
-                            <span
-                              style={{
-                                position: "absolute",
-                                bottom: "0",
-                                right: "0",
-                                width: "9px",
-                                height: "9px",
-                                background: "var(--green)",
-                                border: "1px solid #000",
-                                boxShadow: "0 0 8px var(--green)",
-                                borderRadius: "50%"
-                              }}
-                            />
-                          )}
-                        </div>
-
-                        <div className="chat-list-body">
-                          <div className="chat-list-top">
-                            <span className="chat-list-name">{displayTitle}</span>
-                            {chat.latestMessage && (
-                              <span className="chat-list-time">
-                                [{formatMessageTime(chat.latestMessage.createdAt)}]
-                              </span>
-                            )}
-                          </div>
-                          <div className="chat-list-bottom">
-                            <span className="chat-list-preview">
-                              {isTyping && typingChatId === chat._id
-                                ? ">>> TRANSMITTING..."
-                                : chat.latestMessage
-                                ? cipherText(chat.latestMessage.content)
-                                : "STANDBY..."}
-                            </span>
-                            {chat.unreadCount > 0 && (
-                              <span className="chat-list-unread">
-                                {chat.unreadCount}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
+                      <p style={{ padding: "16px", fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--text-muted)" }}>
+                        {loadingAllUsers ? "SCANNING REGISTERED NODES..." : "NO ACTIVE COMMS CANALS"}
+                      </p>
                     );
-                  })
-                )}
+                  }
+
+                  return (
+                    <>
+                      {chats.map((chat, index) => {
+                        const isGroup = chat.isGroup;
+                        const { title, primaryOther } = getChatTitleAndUser(chat);
+                        const displayTitle = isGroup ? chat.name || title : title;
+                        const isOnline =
+                          !isGroup &&
+                          primaryOther &&
+                          onlineUsers.includes(getEntityId(primaryOther));
+
+                        return (
+                          <div
+                            key={`${chat._id}-${index}`}
+                            className={`chat-list-item-2 ${
+                              selectedChat && selectedChat._id === chat._id ? "active" : ""
+                            }`}
+                            onClick={() => handleSelectChat(chat)}
+                          >
+                            <div style={{ position: "relative" }}>
+                              <Avatar
+                                src={isGroup ? chat.avatar || null : primaryOther?.avatar}
+                                fallback={displayTitle.charAt(0).toUpperCase()}
+                                size={38}
+                              />
+                              {isOnline && (
+                                <span
+                                  style={{
+                                    position: "absolute",
+                                    bottom: "0",
+                                    right: "0",
+                                    width: "9px",
+                                    height: "9px",
+                                    background: "var(--green)",
+                                    border: "1px solid #000",
+                                    boxShadow: "0 0 8px var(--green)",
+                                    borderRadius: "50%"
+                                  }}
+                                />
+                              )}
+                            </div>
+
+                            <div className="chat-list-body">
+                              <div className="chat-list-top">
+                                <span className="chat-list-name">{displayTitle}</span>
+                                {chat.latestMessage && (
+                                  <span className="chat-list-time">
+                                    [{formatMessageTime(chat.latestMessage.createdAt)}]
+                                  </span>
+                                )}
+                              </div>
+                              <div className="chat-list-bottom">
+                                <span className="chat-list-preview">
+                                  {isTyping && typingChatId === chat._id
+                                    ? ">>> TRANSMITTING..."
+                                    : chat.latestMessage
+                                    ? cipherText(chat.latestMessage.content)
+                                    : "STANDBY..."}
+                                </span>
+                                {chat.unreadCount > 0 && (
+                                  <span className="chat-list-unread">
+                                    {chat.unreadCount}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+
+                      {otherRegisteredUsers.length > 0 && (
+                        <>
+                          <div
+                            style={{
+                              padding: "10px 14px 6px",
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "10px",
+                              letterSpacing: "1px",
+                              color: "var(--cyan)",
+                              opacity: 0.75,
+                              borderTop: chats.length > 0 ? "1px solid rgba(0, 243, 255, 0.15)" : "none",
+                              marginTop: chats.length > 0 ? "6px" : "0",
+                            }}
+                          >
+                            [ REGISTERED_OPERATORS ({otherRegisteredUsers.length}) ]
+                          </div>
+                          {otherRegisteredUsers.map((u, idx) => {
+                            const uid = getEntityId(u);
+                            const isOnline = uid && onlineUsers.includes(uid);
+
+                            return (
+                              <div
+                                key={uid || u.email || `reg-user-${idx}`}
+                                className="chat-list-item-2"
+                                onClick={async () => {
+                                  playBeepSound(1000);
+                                  const res = await dispatch(accessChat(u._id));
+                                  if (accessChat.fulfilled.match(res)) {
+                                    const chat = res.payload;
+                                    dispatch(setSelectedChat(chat));
+                                    dispatch(fetchMessages(chat._id));
+                                    if (socket) socket.emit("joinChat", chat._id);
+                                  }
+                                }}
+                              >
+                                <div style={{ position: "relative" }}>
+                                  <Avatar
+                                    src={u.avatar}
+                                    fallback={u.name?.charAt(0).toUpperCase() || "?"}
+                                    size={38}
+                                  />
+                                  {isOnline && (
+                                    <span
+                                      style={{
+                                        position: "absolute",
+                                        bottom: "0",
+                                        right: "0",
+                                        width: "9px",
+                                        height: "9px",
+                                        background: "var(--green)",
+                                        border: "1px solid #000",
+                                        boxShadow: "0 0 8px var(--green)",
+                                        borderRadius: "50%",
+                                      }}
+                                    />
+                                  )}
+                                </div>
+
+                                <div className="chat-list-body">
+                                  <div className="chat-list-top">
+                                    <span className="chat-list-name">{u.name}</span>
+                                  </div>
+                                  <div className="chat-list-bottom">
+                                    <span className="chat-list-preview">
+                                      {u.email || "CLICK TO CONNECT..."}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </>
+                      )}
+                    </>
+                  );
+                })()}
               </>
             )}
           </div>

@@ -2,6 +2,24 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import { API_BASE_URL } from "../config";
 
+export const fetchAllUsers = createAsyncThunk(
+  "users/fetchAllUsers",
+  async (_, { getState, rejectWithValue }) => {
+    const token = getState().auth.token;
+    if (!token) return rejectWithValue("Not authenticated");
+    try {
+      const { data } = await axios.get(`${API_BASE_URL}/api/users`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      return data;
+    } catch {
+      return rejectWithValue("Failed to fetch users");
+    }
+  }
+);
+
 export const searchUsers = createAsyncThunk(
   "users/searchUsers",
   async (query, { getState, rejectWithValue }) => {
@@ -26,6 +44,8 @@ export const searchUsers = createAsyncThunk(
 const userSlice = createSlice({
   name: "users",
   initialState: {
+    allUsers: [],
+    loadingAllUsers: false,
     searchResults: [],
     loading: false,
     error: null,
@@ -38,6 +58,16 @@ const userSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(fetchAllUsers.pending, (state) => {
+        state.loadingAllUsers = true;
+      })
+      .addCase(fetchAllUsers.fulfilled, (state, action) => {
+        state.loadingAllUsers = false;
+        state.allUsers = action.payload;
+      })
+      .addCase(fetchAllUsers.rejected, (state) => {
+        state.loadingAllUsers = false;
+      })
       .addCase(searchUsers.pending, (state) => {
         state.loading = true;
         state.error = null;
