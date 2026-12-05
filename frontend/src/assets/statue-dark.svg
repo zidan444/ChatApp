@@ -1,0 +1,100 @@
+<svg viewBox="0 0 360 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="moonDark" x1="210" y1="22" x2="292" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5ECFF"/>
+      <stop offset="55%" stop-color="#B9A0FF"/>
+      <stop offset="100%" stop-color="#819FEF"/>
+    </linearGradient>
+    <linearGradient id="skinDarkWarm" x1="210" y1="120" x2="315" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C9BAFF"/>
+      <stop offset="50%" stop-color="#819FEF"/>
+      <stop offset="100%" stop-color="#5B4485"/>
+    </linearGradient>
+    <linearGradient id="skinDarkCool" x1="120" y1="130" x2="245" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#45335F"/>
+      <stop offset="55%" stop-color="#32234B"/>
+      <stop offset="100%" stop-color="#211A3B"/>
+    </linearGradient>
+    <linearGradient id="drapeDark" x1="125" y1="320" x2="310" y2="435" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#594180"/>
+      <stop offset="55%" stop-color="#392B50"/>
+      <stop offset="100%" stop-color="#241C3A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Moonlit Glow Halo -->
+  <circle cx="242" cy="86" r="72" fill="#B9A0FF" fill-opacity="0.14"/>
+
+  <!-- Crescent Moon Behind Head -->
+  <path d="M242 20 C205 24 180 56 184 94 C188 130 220 156 256 152 C270 150 282 144 292 135 C262 138 234 116 230 85 C226 54 246 28 274 22 C264 19 253 19 242 20 Z"
+    fill="url(#moonDark)" stroke="#9B82C8" stroke-width="2.4" stroke-linejoin="round"/>
+
+  <!-- Glowing Midnight Sparkles -->
+  <path d="M168 48 L172 60 L184 64 L172 68 L168 80 L164 68 L152 64 L164 60 Z" fill="#F08BCB" stroke="#241C3A" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M126 112 L129 120 L137 123 L129 126 L126 134 L123 126 L115 123 L123 120 Z" fill="#B9A0FF" stroke="#241C3A" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M322 52 L325 60 L333 63 L325 66 L322 74 L319 66 L311 63 L319 60 Z" fill="#819FEF" stroke="#241C3A" stroke-width="1.4" stroke-linejoin="round"/>
+
+  <!-- Draped Classical Shoulders -->
+  <g stroke="#9B82C8" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M98 440 C102 385 130 340 176 318 L286 318 C320 338 344 382 348 440 Z" fill="url(#drapeDark)"/>
+    <path d="M98 440 C102 385 130 340 176 318 L215 318 C196 365 186 402 184 440 Z" fill="#2A1F42"/>
+    <path d="M148 342 C175 375 215 392 272 385" fill="none" stroke="#9B82C8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M132 374 C168 408 220 422 288 412" fill="none" stroke="#9B82C8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M236 332 C252 365 268 398 280 436" fill="none" stroke="#9B82C8" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Neck -->
+  <g stroke="#9B82C8" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M196 244 C194 282 184 316 172 332 C202 356 254 358 286 332 C276 306 274 274 276 242 Z" fill="url(#skinDarkWarm)"/>
+    <path d="M196 244 C194 282 184 316 172 332 C188 345 208 350 226 350 L224 256 Z" fill="url(#skinDarkCool)" stroke="none"/>
+    <path d="M196 246 C214 268 242 274 268 262 L274 242 L196 244 Z" fill="#211A3B" stroke="none"/>
+    <path d="M196 244 C194 282 184 316 172 332" fill="none" stroke="#9B82C8" stroke-width="2.4"/>
+    <path d="M222 274 C228 298 234 320 242 338" fill="none" stroke="#9B82C8" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Three-Quarter Left-Facing Head -->
+  <g stroke="#9B82C8" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M172 154 C166 174 162 192 154 206 C150 212 156 216 164 218 C164 226 166 232 172 236 C168 242 170 250 178 256 C188 264 216 268 242 258 C264 248 278 220 280 184 C282 144 260 118 228 118 C196 118 178 134 172 154 Z"
+      fill="url(#skinDarkWarm)"/>
+    <path d="M172 154 C166 174 162 192 154 206 C150 212 156 216 164 218 C164 226 166 232 172 236 C168 242 170 250 178 256 C188 264 202 266 214 263 C202 246 196 226 198 202 C200 182 212 162 216 144 L198 130 C184 134 176 142 172 154 Z"
+      fill="url(#skinDarkCool)" stroke="none"/>
+    <ellipse cx="222" cy="212" rx="16" ry="10" fill="#F08BCB" fill-opacity="0.32" stroke="none"/>
+    <path d="M172 154 C166 174 162 192 154 206 C150 212 156 216 164 218 C164 226 166 232 172 236 C168 242 170 250 178 256 C188 264 216 268 242 258"
+      fill="none" stroke="#9B82C8" stroke-width="2.4"/>
+
+    <!-- Closed Serene Eyes -->
+    <path d="M174 176 C182 171 190 172 196 176" fill="none" stroke="#F5ECFF" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M175 186 C182 191 190 190 195 186" fill="none" stroke="#F5ECFF" stroke-width="2" stroke-linecap="round"/>
+
+    <path d="M210 176 C220 171 232 172 240 177" fill="none" stroke="#241C3A" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M212 187 C221 193 233 192 239 187" fill="none" stroke="#241C3A" stroke-width="2.2" stroke-linecap="round"/>
+
+    <!-- Nose bridge & lips -->
+    <path d="M196 174 L182 210 L172 216" fill="none" stroke="#9B82C8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M168 232 C176 230 184 232 190 234" fill="none" stroke="#9B82C8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M172 237 C178 242 186 241 190 236" fill="#B96FCF" stroke="#9B82C8" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Sculpted Curly Marble Hair -->
+  <g stroke="#9B82C8" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M170 156 C158 144 162 126 176 118 C178 100 198 90 216 98 C230 88 254 92 264 108 C282 110 296 126 292 146 C302 158 298 178 286 188 C294 202 288 220 274 226 C268 202 262 182 248 168 C234 152 210 144 188 148 Z"
+      fill="#4D3872"/>
+    <path d="M216 98 C230 88 254 92 264 108 C282 110 296 126 292 146 C302 158 298 178 286 188 C282 164 268 144 246 134 C232 128 218 118 216 98 Z"
+      fill="#819FEF"/>
+    <path d="M188 126 C198 120 212 124 216 134" fill="none" stroke="#B9A0FF" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M224 114 C236 110 248 116 250 126" fill="none" stroke="#B9A0FF" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M258 134 C270 132 280 142 276 154" fill="none" stroke="#241C3A" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Oversized Retro Muted-Pink Headphones -->
+  <g>
+    <path d="M212 96 C248 88 284 112 292 160 L276 164 C270 124 242 104 214 110 Z"
+      fill="#B96FCF" stroke="#241C3A" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M222 98 C252 94 278 116 286 154" fill="none" stroke="#F08BCB" stroke-width="2.6" stroke-linecap="round"/>
+
+    <rect x="256" y="160" width="46" height="62" rx="18" fill="#B96FCF" stroke="#241C3A" stroke-width="2.8"/>
+    <rect x="250" y="168" width="16" height="46" rx="8" fill="#45335F" stroke="#9B82C8" stroke-width="2.2"/>
+    <rect x="272" y="172" width="18" height="36" rx="9" fill="#F08BCB" stroke="#241C3A" stroke-width="2"/>
+    <rect x="278" y="178" width="6" height="10" rx="3" fill="#F5ECFF"/>
+  </g>
+</svg>

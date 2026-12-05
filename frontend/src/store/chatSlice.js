@@ -64,13 +64,13 @@ export const fetchMessages = createAsyncThunk(
 
 export const sendMessage = createAsyncThunk(
   "chat/sendMessage",
-  async ({ chatId, content }, { getState, rejectWithValue }) => {
+  async ({ chatId, content, attachments }, { getState, rejectWithValue }) => {
     const token = getState().auth.token;
     if (!token) return rejectWithValue("Not authenticated");
     try {
       const { data } = await axios.post(
         `${API_BASE_URL}/api/messages`,
-        { chatId, content },
+        { chatId, content, attachments },
         getAuthConfig(token)
       );
       return data;

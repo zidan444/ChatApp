@@ -1,0 +1,610 @@
+import React, { useRef, useState } from "react";
+import { UserAvatar } from "./LeftSidebar";
+import { formatMessageTime, formatMessageDate } from "../../utils/dateFormat";
+import statueLight from "../../assets/statue-light.svg";
+import statueDark from "../../assets/statue-dark.svg";
+
+const QUICK_EMOJIS = ["😊", "👍", "✨", "❤️", "🔥", "🎉", "🎧", "💻", "🌙", "☕", "😎", "🚀"];
+const REACTION_EMOJIS = ["👍", "❤️", "😂", "✨", "🔥"];
+
+const isImageAttachment = (att) => {
+  if (!att?.url) return false;
+  if (att.url.startsWith("data:image/")) return true;
+  return /\.(png|jpe?g|gif|webp|svg)$/i.test(att.filename || att.url);
+};
+
+const ChatWindow = ({
+  isDark,
+  onToggleTheme,
+  selectedChat,
+  currentUserId,
+  onlineUsers,
+  messages,
+  loadingMessages,
+  isTyping,
+  typingChatId,
+  messageText,
+  onMessageChange,
+  onSendMessage,
+  pendingAttachments,
+  onAddAttachment,
+  onRemoveAttachment,
+  showChatSearch,
+  onToggleChatSearch,
+  chatSearchKeyword,
+  onChatSearchChange,
+  onStartCall,
+  onOpenGroupInfo,
+  onMobileBack,
+  onToggleMobileContactDrawer,
+  onOpenNewChat,
+  reactionsMap,
+  onAddReaction,
+  messagesEndRef,
+  getChatTitleAndUser,
+  getEntityId,
+}) => {
+  const [showEmojiTray, setShowEmojiTray] = useState(false);
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const fileInputRef = useRef(null);
+  const imageInputRef = useRef(null);
+
+  const handleFileSelect = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Please select a file smaller than 2 MB.");
+      e.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      onAddAttachment({ url: reader.result, filename: file.name });
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      onSendMessage(e);
+    }
+  };
+
+  const chatInfo = selectedChat ? getChatTitleAndUser(selectedChat) : null;
+  const isGroup = selectedChat?.isGroup;
+  const headerTitle = selectedChat
+    ? isGroup
+      ? selectedChat.name || chatInfo.title
+      : chatInfo.title
+    : "DreamChat";
+  const isOnline =
+    selectedChat &&
+    !isGroup &&
+    chatInfo?.primaryOther &&
+    onlineUsers.includes(getEntityId(chatInfo.primaryOther));
+
+  const filteredMessages = messages.filter((msg) => {
+    if (!chatSearchKeyword.trim()) return true;
+    return msg.content?.toLowerCase().includes(chatSearchKeyword.trim().toLowerCase());
+  });
+
+  return (
+    <main className="ym-panel ym-chat-window">
+      {/* Pink Desktop Window Header */}
+      <header className="ym-chat-header">
+        <div className="ym-chat-header-left">
+          {selectedChat && (
+            <button
+              type="button"
+              className="ym-icon-btn ym-mobile-back-btn"
+              onClick={onMobileBack}
+              aria-label="Back to chats"
+            >
+              ←
+            </button>
+          )}
+
+          {selectedChat ? (
+            <>
+              <div
+                className="ym-avatar-wrap"
+                onClick={() => isGroup && onOpenGroupInfo()}
+                style={{ cursor: isGroup ? "pointer" : "default" }}
+              >
+                <UserAvatar
+                  src={isGroup ? selectedChat.avatar : chatInfo?.primaryOther?.avatar}
+                  fallback={headerTitle}
+                  size={40}
+                />
+                {isOnline && <span className="ym-online-dot" />}
+              </div>
+              <div
+                style={{ minWidth: 0, cursor: isGroup ? "pointer" : "default" }}
+                onClick={() => isGroup && onOpenGroupInfo()}
+              >
+                <div className="ym-chat-peer-name">{headerTitle}</div>
+                <div className="ym-chat-peer-status">
+                  <span
+                    className="ym-status-pill-dot"
+                    style={{
+                      background: isGroup
+                        ? "var(--ym-accent-lavender)"
+                        : isOnline
+                        ? "var(--ym-online)"
+                        : "var(--ym-text-secondary)",
+                    }}
+                  />
+                  <span>
+                    {isGroup
+                      ? `${selectedChat.participants?.length || 0} members`
+                      : isOnline
+                      ? "Online"
+                      : "Offline"}
+                  </span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="ym-chat-peer-name">DreamChat Messenger</div>
+          )}
+        </div>
+
+        {/* Header Action Icons + Sun/Moon Theme Switch */}
+        <div className="ym-chat-header-actions">
+          {selectedChat && (
+            <>
+              <button
+                type="button"
+                className="ym-icon-btn"
+                onClick={onToggleChatSearch}
+                title="Search conversation"
+                aria-label="Search conversation"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2.2" />
+                  <path d="M20 20L16.2 16.2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                className="ym-icon-btn"
+                onClick={() => onStartCall("voice")}
+                title="Voice Call"
+                aria-label="Voice Call"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                className="ym-icon-btn"
+                onClick={() => onStartCall("video")}
+                title="Video Call"
+                aria-label="Video Call"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <rect x="2" y="6" width="14" height="12" rx="2" stroke="currentColor" strokeWidth="2" />
+                  <path d="M16 10L22 7V17L16 14V10Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                className="ym-icon-btn ym-mobile-info-btn"
+                onClick={onToggleMobileContactDrawer}
+                title="Contact Info"
+                aria-label="Contact Info"
+              >
+                ⓘ
+              </button>
+
+              <button
+                type="button"
+                className="ym-icon-btn"
+                onClick={() => setShowMoreMenu((m) => !m)}
+                title="More options"
+                aria-label="More options"
+              >
+                •••
+              </button>
+
+              {showMoreMenu && (
+                <div className="ym-more-menu">
+                  {isGroup && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMoreMenu(false);
+                        onOpenGroupInfo();
+                      }}
+                    >
+                      Group Info & Members
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMoreMenu(false);
+                      onToggleMobileContactDrawer();
+                    }}
+                  >
+                    Contact Details
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMoreMenu(false);
+                      onToggleChatSearch();
+                    }}
+                  >
+                    {showChatSearch ? "Hide Search" : "Find in Chat"}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* Retro Sun / Crescent Moon Theme Switch */}
+          <button
+            type="button"
+            className="ym-theme-toggle"
+            onClick={onToggleTheme}
+            aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          >
+            {isDark ? (
+              <>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"
+                    fill="#B9A0FF"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <span>Night</span>
+              </>
+            ) : (
+              <>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4.5" fill="#F9D58C" stroke="currentColor" strokeWidth="2" />
+                  <path
+                    d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span>Day</span>
+              </>
+            )}
+          </button>
+        </div>
+      </header>
+
+      {/* In-Chat Search */}
+      {selectedChat && showChatSearch && (
+        <div className="ym-inchat-search">
+          <input
+            type="text"
+            className="ym-search-input"
+            style={{ paddingLeft: "12px" }}
+            placeholder="Search messages in this chat..."
+            value={chatSearchKeyword}
+            onChange={onChatSearchChange}
+          />
+        </div>
+      )}
+
+      {/* Main Chat Canvas with Subtle Grid + Stars + Statue Backdrop */}
+      <div className="ym-canvas-wrap">
+        {/* Decorative Pixel Stars */}
+        <div className="ym-canvas-stars" aria-hidden="true">
+          <svg className="ym-star-svg" style={{ top: "14%", left: "6%" }} width="14" height="14" viewBox="0 0 16 16">
+            <path d="M8 0L9.6 6.4L16 8L9.6 9.6L8 16L6.4 9.6L0 8L6.4 6.4L8 0Z" fill="var(--ym-star-color)" />
+          </svg>
+          <svg className="ym-star-svg" style={{ top: "24%", left: "46%" }} width="12" height="12" viewBox="0 0 16 16">
+            <path d="M8 0L9.6 6.4L16 8L9.6 9.6L8 16L6.4 9.6L0 8L6.4 6.4L8 0Z" fill="var(--ym-accent-pink)" />
+          </svg>
+          <svg className="ym-star-svg" style={{ bottom: "16%", left: "34%" }} width="15" height="15" viewBox="0 0 16 16">
+            <path d="M8 0L9.6 6.4L16 8L9.6 9.6L8 16L6.4 9.6L0 8L6.4 6.4L8 0Z" fill="var(--ym-star-color)" />
+          </svg>
+          <svg className="ym-star-svg" style={{ bottom: "10%", left: "12%" }} width="10" height="10" viewBox="0 0 16 16">
+            <path d="M8 0L9.6 6.4L16 8L9.6 9.6L8 16L6.4 9.6L0 8L6.4 6.4L8 0Z" fill="var(--ym-accent-lavender)" />
+          </svg>
+        </div>
+
+        {/* Dedicated Classical Statue Illustration Asset on Right */}
+        <div className="ym-statue-backdrop" aria-hidden="true">
+          <img
+            src={isDark ? statueDark : statueLight}
+            alt=""
+          />
+        </div>
+
+        {selectedChat ? (
+          <>
+            <div className="ym-messages-scroll">
+              {loadingMessages ? (
+                <div className="ym-date-pill">Loading messages...</div>
+              ) : filteredMessages.length === 0 ? (
+                <div className="ym-date-pill">
+                  Say hello to start the conversation!
+                </div>
+              ) : (
+                filteredMessages.map((msg, index) => {
+                  const senderId = getEntityId(msg?.sender);
+                  const isOwn = senderId === currentUserId;
+                  const prevMsg = index > 0 ? filteredMessages[index - 1] : null;
+                  const prevSenderId = getEntityId(prevMsg?.sender);
+                  const sameSender = prevSenderId === senderId;
+
+                  const msgDate = msg.createdAt ? formatMessageDate(msg.createdAt) : "";
+                  const prevDate = prevMsg?.createdAt
+                    ? formatMessageDate(prevMsg.createdAt)
+                    : "";
+                  const showDatePill = index === 0 || (msgDate && msgDate !== prevDate);
+                  const reactions = reactionsMap[msg._id] || [];
+
+                  return (
+                    <React.Fragment key={`${msg._id || "m"}-${index}`}>
+                      {showDatePill && msgDate && (
+                        <div className="ym-date-pill">{msgDate}</div>
+                      )}
+                      <div
+                        className={`ym-msg-row ${isOwn ? "outgoing" : "incoming"} ${
+                          sameSender && !showDatePill ? "grouped" : "new-sender"
+                        }`}
+                      >
+                        {!isOwn && isGroup && !sameSender && (
+                          <span className="ym-msg-sender-label">
+                            {msg.sender?.name || "Member"}
+                          </span>
+                        )}
+
+                        <div className="ym-reaction-picker">
+                          {REACTION_EMOJIS.map((emoji) => (
+                            <button
+                              key={emoji}
+                              type="button"
+                              onClick={() => onAddReaction(msg._id, emoji)}
+                            >
+                              {emoji}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="ym-bubble">
+                          {Array.isArray(msg.attachments) &&
+                            msg.attachments.map((att, aIdx) =>
+                              isImageAttachment(att) ? (
+                                <a
+                                  key={aIdx}
+                                  href={att.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  <img
+                                    src={att.url}
+                                    alt={att.filename || "Shared image"}
+                                    className="ym-msg-attachment-img"
+                                  />
+                                </a>
+                              ) : (
+                                <a
+                                  key={aIdx}
+                                  href={att.url}
+                                  download={att.filename || "file"}
+                                  className="ym-msg-attachment-file"
+                                >
+                                  <span>📄</span>
+                                  <span>{att.filename || "Attachment"}</span>
+                                </a>
+                              )
+                            )}
+
+                          {msg.content && (
+                            <span className="ym-bubble-content">{msg.content}</span>
+                          )}
+
+                          <span className="ym-bubble-meta">
+                            <span>{formatMessageTime(msg.createdAt)}</span>
+                            {isOwn && (
+                              <span style={{ color: "var(--ym-accent-blue)" }}>✓✓</span>
+                            )}
+                          </span>
+                        </div>
+
+                        {reactions.length > 0 && (
+                          <div className="ym-reaction-pills">
+                            {reactions.map((r, rIdx) => (
+                              <span key={rIdx} className="ym-reaction-pill">
+                                {r}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </React.Fragment>
+                  );
+                })
+              )}
+
+              {isTyping && typingChatId === selectedChat._id && (
+                <div className="ym-typing-bubble" aria-label="Typing">
+                  <span className="ym-typing-dot" />
+                  <span className="ym-typing-dot" />
+                  <span className="ym-typing-dot" />
+                </div>
+              )}
+
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Bottom Composer */}
+            <div className="ym-composer-area">
+              {pendingAttachments.length > 0 && (
+                <div className="ym-pending-attachments">
+                  {pendingAttachments.map((att, idx) => (
+                    <span key={idx} className="ym-pending-chip">
+                      <span>{isImageAttachment(att) ? "🖼️" : "📎"}</span>
+                      <span>{att.filename}</span>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveAttachment(idx)}
+                        style={{
+                          background: "none",
+                          border: "none",
+                          color: "inherit",
+                          cursor: "pointer",
+                          fontWeight: 700,
+                        }}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {showEmojiTray && (
+                <div className="ym-emoji-tray">
+                  {QUICK_EMOJIS.map((emoji) => (
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={() =>
+                        onMessageChange({
+                          target: { value: messageText + emoji },
+                        })
+                      }
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <form className="ym-composer-box" onSubmit={onSendMessage}>
+                <button
+                  type="button"
+                  className="ym-composer-icon-btn"
+                  onClick={() => setShowEmojiTray((v) => !v)}
+                  title="Insert emoji"
+                  aria-label="Insert emoji"
+                >
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="2" />
+                    <circle cx="9" cy="10" r="1.2" fill="currentColor" />
+                    <circle cx="15" cy="10" r="1.2" fill="currentColor" />
+                    <path d="M8.5 14.5C9.5 16.2 14.5 16.2 15.5 14.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  className="ym-composer-icon-btn"
+                  onClick={() => fileInputRef.current?.click()}
+                  title="Attach file"
+                  aria-label="Attach file"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  className="ym-composer-icon-btn"
+                  onClick={() => imageInputRef.current?.click()}
+                  title="Upload image"
+                  aria-label="Upload image"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="4" width="18" height="16" rx="2.5" stroke="currentColor" strokeWidth="2" />
+                    <circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" />
+                    <path d="M21 15l-5-5L5 20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  style={{ display: "none" }}
+                  onChange={handleFileSelect}
+                />
+                <input
+                  ref={imageInputRef}
+                  type="file"
+                  accept="image/*"
+                  style={{ display: "none" }}
+                  onChange={handleFileSelect}
+                />
+
+                <textarea
+                  rows={1}
+                  className="ym-composer-input"
+                  placeholder="Type a message..."
+                  value={messageText}
+                  onChange={onMessageChange}
+                  onKeyDown={handleKeyDown}
+                />
+
+                <button
+                  type="submit"
+                  className="ym-send-btn"
+                  disabled={!messageText.trim() && pendingAttachments.length === 0}
+                  aria-label="Send message"
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </>
+        ) : (
+          <div className="ym-empty-chat">
+            <div className="ym-empty-card">
+              <h2>Welcome to DreamChat</h2>
+              <p>
+                Pick any conversation or registered user from the left sidebar to
+                start chatting!
+              </p>
+              <button
+                type="button"
+                className="ym-new-chat-btn"
+                onClick={onOpenNewChat}
+              >
+                + Start a New Chat
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+};
+
+export default ChatWindow;
