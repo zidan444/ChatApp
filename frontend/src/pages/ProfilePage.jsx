@@ -95,143 +95,179 @@ const ProfilePage = () => {
     .slice(0, 2);
 
   return (
-    <div className="profile-root crt-scanlines">
-      <div className="profile-card hud-card">
-        {/* Top Control Header */}
-        <div style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          borderBottom: "1.5px solid var(--cyan)",
-          paddingBottom: "14px",
-          marginBottom: "24px"
-        }}>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => {
-              playBeepSound(800);
-              navigate("/chats");
+    <div className="profile-root">
+      <div className="profile-card">
+        {/* Y2K Window Title Bar */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "8px 14px",
+            background: "linear-gradient(90deg, #EBA5D5 0%, #C99BEF 55%, #A9CBF6 100%)",
+            borderBottom: "2.5px solid #29233A",
+          }}
+        >
+          <span
+            style={{
+              fontFamily: "var(--font-vt)",
+              fontSize: "22px",
+              fontWeight: 700,
+              color: "#29233A",
             }}
           >
-            ← BACK TO TERMINAL
-          </button>
-          <button
-            type="button"
-            className="btn-danger"
-            onClick={() => {
-              playBeepSound(500);
-              dispatch(logout());
-              navigate("/login");
-            }}
-          >
-            DISCONNECT [LOGOUT]
-          </button>
+            DreamChat // Profile.exe
+          </span>
+          <div style={{ display: "flex", gap: "5px" }} aria-hidden="true">
+            <span className="y2k-win-btn">_</span>
+            <span className="y2k-win-btn">□</span>
+            <span className="y2k-win-btn">×</span>
+          </div>
         </div>
 
-        {/* Cyber Agent Header */}
-        <div style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "24px",
-          marginBottom: "28px"
-        }}>
-          <div style={{ position: "relative" }}>
-            <div
-              className="avatar-hex"
-              style={{
-                width: "84px",
-                height: "84px",
-                border: "2px solid var(--cyan)",
-                boxShadow: "0 0 20px var(--cyan-glow)",
-                background: "#04050a",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "28px",
-                fontFamily: "var(--font-mono)",
-                color: "var(--cyan)",
-                overflow: "hidden"
+        <div style={{ padding: "24px" }}>
+          {/* Top Control Header */}
+          <div style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            borderBottom: "2px dashed rgba(41, 35, 58, 0.25)",
+            paddingBottom: "14px",
+            marginBottom: "22px"
+          }}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => {
+                playBeepSound(800);
+                navigate("/chats");
               }}
             >
-              {avatarPreview ? (
-                <img
-                  src={avatarPreview}
-                  alt="Avatar Preview"
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                />
-              ) : (
-                initials
-              )}
+              ← BACK TO CHATS
+            </button>
+            <button
+              type="button"
+              className="btn-danger"
+              onClick={() => {
+                playBeepSound(500);
+                dispatch(logout());
+                navigate("/login");
+              }}
+            >
+              SIGN OUT
+            </button>
+          </div>
+
+          {/* Profile Header */}
+          <div style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "22px",
+            marginBottom: "24px"
+          }}>
+            <div style={{ position: "relative" }}>
+              <div
+                className="avatar-hex"
+                style={{
+                  width: "84px",
+                  height: "84px",
+                  border: "2.5px solid #29233A",
+                  boxShadow: "3px 3px 0 #29233A",
+                  background: "#FFF0D6",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "28px",
+                  fontFamily: "var(--font-mono)",
+                  fontWeight: 700,
+                  color: "#29233A",
+                  overflow: "hidden"
+                }}
+              >
+                {avatarPreview ? (
+                  <img
+                    src={avatarPreview}
+                    alt="Avatar Preview"
+                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  />
+                ) : (
+                  initials
+                )}
+              </div>
+              <label
+                htmlFor="avatarUpload"
+                style={{
+                  position: "absolute",
+                  bottom: "-6px",
+                  right: "-6px",
+                  background: "#F7C4DE",
+                  border: "2px solid #29233A",
+                  borderRadius: "6px",
+                  color: "#29233A",
+                  fontSize: "10px",
+                  fontFamily: "var(--font-mono)",
+                  fontWeight: 700,
+                  padding: "2px 7px",
+                  cursor: "pointer",
+                  boxShadow: "2px 2px 0 #29233A"
+                }}
+              >
+                EDIT
+              </label>
+              <input
+                id="avatarUpload"
+                type="file"
+                accept="image/*"
+                style={{ display: "none" }}
+                onChange={handleAvatarChange}
+              />
             </div>
-            <label
-              htmlFor="avatarUpload"
-              style={{
-                position: "absolute",
-                bottom: "-6px",
-                right: "-6px",
-                background: "var(--cyan)",
-                color: "#000",
-                fontSize: "11px",
-                fontFamily: "var(--font-mono)",
-                fontWeight: 700,
-                padding: "2px 6px",
-                cursor: "pointer",
-                boxShadow: "0 0 8px var(--cyan)"
-              }}
-            >
-              📷 EDIT
-            </label>
-            <input
-              id="avatarUpload"
-              type="file"
-              accept="image/*"
-              style={{ display: "none" }}
-              onChange={handleAvatarChange}
-            />
+
+            <div>
+              <h2 style={{ fontFamily: "var(--font-vt)", fontSize: "30px", color: "#29233A", margin: 0 }}>
+                {form.name || "USER PROFILE"}
+              </h2>
+              <p style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--cyan)", marginTop: "2px" }}>
+                DREAMCHAT ID: {user?._id || "USER_01"}
+              </p>
+              <p style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--text-muted)", marginTop: "2px" }}>
+                PASTEL OS v3.84 // ACCOUNT SETTINGS
+              </p>
+            </div>
           </div>
 
-          <div>
-            <h2 className="auth-title crt-glow" style={{ fontSize: "22px" }}>
-              {form.name || "AGENT DOSSIER"}
-            </h2>
-            <p style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--cyan)" }}>
-              ID: {user?._id || "OPERATOR_01"} // SECURITY CLEARANCE: LEVEL 5
-            </p>
-            <p style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--text-muted)", marginTop: "4px" }}>
-              NEURAL SYNC: 99.8% // RSA-4096 CANAL SECURED
-            </p>
-          </div>
-        </div>
+          {/* Status Alerts */}
+          {error && (
+            <div style={{
+              background: "#FFE4EE",
+              border: "2px solid #29233A",
+              borderRadius: "6px",
+              color: "#8E1A4A",
+              padding: "10px 14px",
+              fontFamily: "var(--font-mono)",
+              fontSize: "12px",
+              marginBottom: "16px",
+              boxShadow: "3px 3px 0 #29233A"
+            }}>
+              ALERT: {error}
+            </div>
+          )}
 
-        {/* Status Alerts */}
-        {error && (
-          <div style={{
-            background: "rgba(255, 0, 85, 0.15)",
-            border: "1px solid var(--magenta)",
-            color: "var(--magenta)",
-            padding: "10px 14px",
-            fontFamily: "var(--font-mono)",
-            fontSize: "12px",
-            marginBottom: "16px"
-          }}>
-            ⚠ DOSSIER ERROR: {error}
-          </div>
-        )}
-
-        {successMsg && (
-          <div style={{
-            background: "rgba(57, 255, 20, 0.15)",
-            border: "1px solid var(--green)",
-            color: "var(--green)",
-            padding: "10px 14px",
-            fontFamily: "var(--font-mono)",
-            fontSize: "12px",
-            marginBottom: "16px"
-          }}>
-            ✓ {successMsg}
-          </div>
-        )}
+          {successMsg && (
+            <div style={{
+              background: "#DDFBE8",
+              border: "2px solid #29233A",
+              borderRadius: "6px",
+              color: "#15683D",
+              padding: "10px 14px",
+              fontFamily: "var(--font-mono)",
+              fontSize: "12px",
+              marginBottom: "16px",
+              boxShadow: "3px 3px 0 #29233A"
+            }}>
+              ✓ {successMsg}
+            </div>
+          )}
 
         {/* Update Form */}
         <form onSubmit={handleSubmit} className="auth-form">
@@ -317,7 +353,8 @@ const ProfilePage = () => {
               {loading ? "SAVING DOSSIER..." : "SAVE DOSSIER DATA ➤"}
             </button>
           </div>
-        </form>
+          </form>
+        </div>
       </div>
     </div>
   );

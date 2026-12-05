@@ -59,7 +59,7 @@ const Avatar = ({ src, fallback, size = 36 }) => {
           height: size,
           border: "1.5px solid var(--cyan)",
           boxShadow: "0 0 8px var(--cyan-glow)",
-          background: "#04050a",
+          background: "#FFF0D6",
           display: "inline-flex",
           alignItems: "center",
           justifyContent: "center",
@@ -81,7 +81,7 @@ const Avatar = ({ src, fallback, size = 36 }) => {
       style={{
         width: size,
         height: size,
-        background: "rgba(0, 243, 255, 0.12)",
+        background: "rgba(247, 196, 222, 0.45)",
         border: "1.5px solid var(--cyan)",
         color: "var(--cyan)",
         boxShadow: "0 0 8px var(--cyan-glow)",
@@ -649,7 +649,7 @@ const ChatPage = () => {
       <header className="retro-system-bar">
         <div className="system-bar-brand">
           <div className="system-status-dot" />
-          <span>QUANTUM-HUD OS // v4.0</span>
+          <span>DREAMCHAT // OS v3.84</span>
           <span style={{ color: "var(--cyan)", fontSize: "11px", marginLeft: "6px" }}>[LATENCY: {quantumLatency}ms]</span>
           <span style={{ color: "var(--amber)", fontSize: "11px" }}>[NEURAL: {neuralCpuLoad}%]</span>
         </div>
@@ -748,7 +748,7 @@ const ChatPage = () => {
         {/* LEFT TERMINAL CONTACT DIRECTORY */}
         <aside className="chat-sidebar hud-card">
           <div className="sidebar-header">
-            <span className="sidebar-title">[ SYSTEM_NODES ]</span>
+            <span className="sidebar-title">[ CONTACTS ]</span>
             <button
               className="retro-chip-btn"
               onClick={() => {
@@ -763,7 +763,7 @@ const ChatPage = () => {
           <div className="sidebar-search-wrapper">
             <input
               type="text"
-              placeholder="RADAR_SCAN> Type user alias..."
+              placeholder="Search users..."
               className="sidebar-search"
               value={searchTerm}
               onChange={handleSearchChange}
@@ -936,7 +936,7 @@ const ChatPage = () => {
                               marginTop: chats.length > 0 ? "6px" : "0",
                             }}
                           >
-                            [ REGISTERED_OPERATORS ({otherRegisteredUsers.length}) ]
+                            [ REGISTERED_USERS ({otherRegisteredUsers.length}) ]
                           </div>
                           {otherRegisteredUsers.map((u, idx) => {
                             const uid = getEntityId(u);
@@ -1270,8 +1270,8 @@ const ChatPage = () => {
               {/* QUICK TERMINAL COMMAND CHIPS */}
               <div style={{
                 padding: "6px 20px",
-                background: "#04050a",
-                borderTop: "1px solid var(--panel-border)",
+                background: "#FFF8EE",
+                borderTop: "2px solid #29233A",
                 display: "flex",
                 gap: "8px",
                 alignItems: "center"
@@ -1321,8 +1321,8 @@ const ChatPage = () => {
               {showInputEmojiPicker && (
                 <div style={{
                   padding: "8px 20px",
-                  background: "#080a12",
-                  borderTop: "1px solid var(--cyan)",
+                  background: "#FFF0D6",
+                  borderTop: "2px solid #29233A",
                   display: "flex",
                   gap: "10px",
                   overflowX: "auto"
@@ -1380,8 +1380,8 @@ const ChatPage = () => {
               }}>
                 💻
               </div>
-              <h2 className="modal-title crt-glow" style={{ fontSize: "24px" }}>
-                QUANTUM-HUD OS // TERMINAL READY
+              <h2 className="modal-title" style={{ fontSize: "28px" }}>
+                DREAMCHAT // READY TO CONNECT
               </h2>
               <p style={{
                 fontFamily: "var(--font-mono)",
@@ -1538,8 +1538,9 @@ const ChatPage = () => {
                   <div style={{
                     maxHeight: "150px",
                     overflowY: "auto",
-                    background: "#04050a",
-                    border: "1px solid var(--cyan)",
+                    background: "#FFF0D6",
+                    border: "2px solid #29233A",
+                    borderRadius: "6px",
                     marginTop: "6px"
                   }}>
                     {searchResults.map((u) => (
@@ -1553,7 +1554,7 @@ const ChatPage = () => {
                           textAlign: "left",
                           background: "transparent",
                           border: "none",
-                          color: "#fff",
+                          color: "#29233A",
                           fontFamily: "var(--font-mono)",
                           fontSize: "12px",
                           cursor: "pointer",

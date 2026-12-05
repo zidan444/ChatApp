@@ -37,7 +37,7 @@ const RegisterPage = () => {
   };
 
   return (
-    <RetroAuthLayout windowTitle="ChatApp // Register.exe" mode="register">
+    <RetroAuthLayout windowTitle="DreamChat // Register.exe" mode="register">
       <div className="y2k-brand-row">
         <div className="y2k-brand-badge" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -54,7 +54,7 @@ const RegisterPage = () => {
           </svg>
         </div>
         <div className="y2k-brand-meta">
-          <span className="y2k-brand-name">RETRO-CHAT</span>
+          <span className="y2k-brand-name">DREAMCHAT</span>
           <span className="y2k-brand-tag">OS v3.84 // New Account</span>
         </div>
       </div>
