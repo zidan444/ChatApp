@@ -1,8 +1,8 @@
 import React, { useRef, useState } from "react";
 import { UserAvatar } from "./LeftSidebar";
 import { formatMessageTime, formatMessageDate } from "../../utils/dateFormat";
-import statueLight from "../../assets/statue-light.svg";
-import statueDark from "../../assets/statue-dark.svg";
+import statueLight from "../../assets/statue-hero-light.jpg";
+import statueDark from "../../assets/statue-hero-dark.jpg";
 
 const QUICK_EMOJIS = ["😊", "👍", "✨", "❤️", "🔥", "🎉", "🎧", "💻", "🌙", "☕", "😎", "🚀"];
 const REACTION_EMOJIS = ["👍", "❤️", "😂", "✨", "🔥"];
@@ -308,27 +308,21 @@ const ChatWindow = ({
 
       {/* Main Chat Canvas with Subtle Grid + Stars + Statue Backdrop */}
       <div className="ym-canvas-wrap">
-        {/* Decorative Pixel Stars */}
+        {/* Subtle Left-Side Pixel Sparkles */}
         <div className="ym-canvas-stars" aria-hidden="true">
           <svg className="ym-star-svg" style={{ top: "14%", left: "6%" }} width="14" height="14" viewBox="0 0 16 16">
             <path d="M8 0L9.6 6.4L16 8L9.6 9.6L8 16L6.4 9.6L0 8L6.4 6.4L8 0Z" fill="var(--ym-star-color)" />
           </svg>
-          <svg className="ym-star-svg" style={{ top: "24%", left: "46%" }} width="12" height="12" viewBox="0 0 16 16">
+          <svg className="ym-star-svg" style={{ bottom: "14%", left: "14%" }} width="11" height="11" viewBox="0 0 16 16">
             <path d="M8 0L9.6 6.4L16 8L9.6 9.6L8 16L6.4 9.6L0 8L6.4 6.4L8 0Z" fill="var(--ym-accent-pink)" />
-          </svg>
-          <svg className="ym-star-svg" style={{ bottom: "16%", left: "34%" }} width="15" height="15" viewBox="0 0 16 16">
-            <path d="M8 0L9.6 6.4L16 8L9.6 9.6L8 16L6.4 9.6L0 8L6.4 6.4L8 0Z" fill="var(--ym-star-color)" />
-          </svg>
-          <svg className="ym-star-svg" style={{ bottom: "10%", left: "12%" }} width="10" height="10" viewBox="0 0 16 16">
-            <path d="M8 0L9.6 6.4L16 8L9.6 9.6L8 16L6.4 9.6L0 8L6.4 6.4L8 0Z" fill="var(--ym-accent-lavender)" />
           </svg>
         </div>
 
-        {/* Dedicated Classical Statue Illustration Asset on Right */}
+        {/* High-Res Y2K Pixel-Art Classical Bust Artwork */}
         <div className="ym-statue-backdrop" aria-hidden="true">
           <img
             src={isDark ? statueDark : statueLight}
-            alt=""
+            alt="Classical statue wearing retro headphones"
           />
         </div>
 

@@ -622,10 +622,18 @@
   background-color: var(--ym-chat-bg);
   background-image:
     linear-gradient(to right, var(--ym-chat-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--ym-chat-grid) 1px, transparent 1px);
-  background-size: 26px 26px;
+    linear-gradient(to bottom, var(--ym-chat-grid) 1px, transparent 1px),
+    linear-gradient(135deg, #FFF1E7 0%, #FBF0F8 58%, #E6D8FC 100%);
+  background-size: 26px 26px, 26px 26px, 100% 100%;
   overflow: hidden;
   transition: background-color 0.28s ease;
+}
+
+.ym-dark .ym-canvas-wrap {
+  background-image:
+    linear-gradient(to right, var(--ym-chat-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ym-chat-grid) 1px, transparent 1px),
+    linear-gradient(135deg, #1D1932 0%, #231C3E 58%, #281E49 100%);
 }
 
 /* Decorative Stars in Canvas */
@@ -641,24 +649,38 @@
   opacity: 0.85;
 }
 
-/* Hero Statue Positioned on Right Side Behind Messages */
+/* Hero Statue Positioned on Lower-Right Side Behind Messages */
 .ym-statue-backdrop {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 31%;
-  min-width: 190px;
-  max-width: 310px;
+  width: 32%;
+  min-width: 210px;
+  max-width: 340px;
+  aspect-ratio: 3 / 4;
+  max-height: 92%;
   pointer-events: none;
   user-select: none;
   z-index: 1;
-  opacity: 0.92;
+  opacity: 0.94;
+  /* Softly feather left & top edges so artwork melts seamlessly into canvas */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.92) 26%, #000 100%),
+    linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 18%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.92) 26%, #000 100%),
+    linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 18%, #000 100%);
+  mask-composite: intersect;
   transition: opacity 0.25s ease;
 }
 
 .ym-statue-backdrop img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: bottom right;
+  image-rendering: auto;
   display: block;
 }
 
