@@ -745,48 +745,31 @@
   transition: fill 0.38s ease;
 }
 
-/* Hero Statue Positioned Larger on Lower-Right Side Behind Messages */
-.ym-statue-backdrop {
+/* 16-Bit Pixel-Art Mascot Positioned Larger on Lower-Right Behind Messages */
+.ym-mascot-backdrop {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 46%;
-  min-width: 280px;
-  max-width: 480px;
-  aspect-ratio: 3 / 4;
-  max-height: 98%;
+  right: 16px;
+  bottom: 10px;
+  width: 42%;
+  min-width: 240px;
+  max-width: 430px;
+  aspect-ratio: 1 / 1;
+  max-height: 92%;
   pointer-events: none;
   user-select: none;
   z-index: 1;
-  opacity: 0.96;
-  /* Softly feather left & top edges so artwork melts seamlessly into full-canvas gradient */
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.92) 24%, #000 100%),
-    linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 14%, #000 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.92) 24%, #000 100%),
-    linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 14%, #000 100%);
-  mask-composite: intersect;
+  opacity: 0.94;
 }
 
-.ym-statue-img {
-  position: absolute;
-  inset: 0;
+.ym-mascot-svg {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: bottom right;
   display: block;
-  transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  filter: drop-shadow(4px 4px 0 rgba(48, 36, 61, 0.16));
 }
 
-.ym-statue-img.is-visible {
-  opacity: 1;
-}
-
-.ym-statue-img.is-hidden {
-  opacity: 0;
+.ym-mascot-svg rect {
+  transition: fill 0.42s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .ym-messages-scroll {
@@ -1419,10 +1402,12 @@
     display: inline-flex;
   }
 
-  .ym-statue-backdrop {
+  .ym-mascot-backdrop {
     width: 58%;
     min-width: 185px;
-    max-height: 82%;
+    max-height: 78%;
+    right: 8px;
+    bottom: 6px;
     opacity: 0.85;
   }
 
@@ -1515,7 +1500,7 @@
     height: 27px;
   }
 
-  .ym-statue-backdrop {
+  .ym-mascot-backdrop {
     width: 68%;
     min-width: 160px;
     opacity: 0.78;
@@ -1523,7 +1508,7 @@
 }
 
 @media (max-height: 640px) and (min-width: 768px) {
-  .ym-statue-backdrop {
+  .ym-mascot-backdrop {
     width: 34%;
     min-width: 190px;
   }
@@ -1553,7 +1538,7 @@
   .ym-panel,
   .ym-chat-header,
   .ym-contact-titlebar,
-  .ym-statue-img,
+  .ym-mascot-svg rect,
   .ym-toggle-track,
   .ym-toggle-thumb,
   .ym-bubble,

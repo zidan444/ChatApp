@@ -1,8 +1,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import { UserAvatar } from "./LeftSidebar";
 import { formatMessageTime, formatMessageDate } from "../../utils/dateFormat";
-import statueLight from "../../assets/statue-hero-light.jpg";
-import statueDark from "../../assets/statue-hero-dark.jpg";
+import ChatMascotIllustration from "./ChatMascotIllustration";
 
 const QUICK_EMOJIS = ["😊", "👍", "✨", "❤️", "🔥", "🎉", "🎧", "💻", "🌙", "☕", "😎", "🚀"];
 const REACTION_EMOJIS = ["👍", "❤️", "😂", "✨", "🔥"];
@@ -347,18 +346,9 @@ const ChatWindow = ({
           </svg>
         </div>
 
-        {/* High-Res Y2K Pixel-Art Classical Bust Artwork (Crossfaded smoothly) */}
-        <div className="ym-statue-backdrop" aria-hidden="true">
-          <img
-            src={statueLight}
-            alt="Classical statue wearing retro headphones"
-            className={`ym-statue-img ${isDark ? "is-hidden" : "is-visible"}`}
-          />
-          <img
-            src={statueDark}
-            alt=""
-            className={`ym-statue-img ${isDark ? "is-visible" : "is-hidden"}`}
-          />
+        {/* 16-Bit Pixel-Art Chat Mascot Artwork (Transparent over Grid) */}
+        <div className="ym-mascot-backdrop" aria-hidden="true">
+          <ChatMascotIllustration isDark={isDark} className="ym-mascot-svg" />
         </div>
 
         {selectedChat ? (
