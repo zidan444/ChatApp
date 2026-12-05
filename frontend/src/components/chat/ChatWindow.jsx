@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import { UserAvatar } from "./LeftSidebar";
 import { formatMessageTime, formatMessageDate } from "../../utils/dateFormat";
-import ChatMascotIllustration from "./ChatMascotIllustration";
+import chatCloudHero from "../../assets/register-hero.jpg";
 
 const QUICK_EMOJIS = ["😊", "👍", "✨", "❤️", "🔥", "🎉", "🎧", "💻", "🌙", "☕", "😎", "🚀"];
 const REACTION_EMOJIS = ["👍", "❤️", "😂", "✨", "🔥"];
@@ -346,9 +346,13 @@ const ChatWindow = ({
           </svg>
         </div>
 
-        {/* 16-Bit Pixel-Art Chat Mascot Artwork (Transparent over Grid) */}
+        {/* High-Res Y2K Pastel Cloud & CRT Chat Artwork */}
         <div className="ym-mascot-backdrop" aria-hidden="true">
-          <ChatMascotIllustration isDark={isDark} className="ym-mascot-svg" />
+          <img
+            src={chatCloudHero}
+            alt="Retro pastel Y2K computer on a cloud with heart chat bubble"
+            className="ym-mascot-img"
+          />
         </div>
 
         {selectedChat ? (
