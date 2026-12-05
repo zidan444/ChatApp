@@ -253,41 +253,42 @@ const ChatWindow = ({
             </>
           )}
 
-          {/* Retro Sun / Crescent Moon Theme Switch */}
+          {/* Sleek Animated Sun / Crescent Moon Theme Switch */}
           <button
             type="button"
-            className="ym-theme-toggle"
+            className={`ym-theme-toggle ${isDark ? "is-dark" : "is-light"}`}
             onClick={onToggleTheme}
+            role="switch"
+            aria-checked={isDark}
             aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
             title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
           >
-            {isDark ? (
-              <>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path
-                    d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"
-                    fill="#B9A0FF"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <span>Night</span>
-              </>
-            ) : (
-              <>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle cx="12" cy="12" r="4.5" fill="#F9D58C" stroke="currentColor" strokeWidth="2" />
-                  <path
-                    d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                </svg>
-                <span>Day</span>
-              </>
-            )}
+            <span className="ym-toggle-track">
+              <span className="ym-toggle-thumb">
+                {isDark ? (
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"
+                      fill="#211B39"
+                      stroke="#211B39"
+                      strokeWidth="2"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                ) : (
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4.5" fill="#F9D58C" stroke="#30243D" strokeWidth="2" />
+                    <path
+                      d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+                      stroke="#30243D"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                )}
+              </span>
+            </span>
+            <span className="ym-toggle-label">{isDark ? "Dark" : "Light"}</span>
           </button>
         </div>
       </header>
@@ -318,11 +319,17 @@ const ChatWindow = ({
           </svg>
         </div>
 
-        {/* High-Res Y2K Pixel-Art Classical Bust Artwork */}
+        {/* High-Res Y2K Pixel-Art Classical Bust Artwork (Crossfaded smoothly) */}
         <div className="ym-statue-backdrop" aria-hidden="true">
           <img
-            src={isDark ? statueDark : statueLight}
+            src={statueLight}
             alt="Classical statue wearing retro headphones"
+            className={`ym-statue-img ${isDark ? "is-hidden" : "is-visible"}`}
+          />
+          <img
+            src={statueDark}
+            alt=""
+            className={`ym-statue-img ${isDark ? "is-visible" : "is-hidden"}`}
           />
         </div>
 

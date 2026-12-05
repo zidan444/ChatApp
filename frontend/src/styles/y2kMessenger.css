@@ -42,15 +42,32 @@
   --ym-typing-dot: #7E56C2;
   --ym-star-color: #F6C574;
 
+  position: relative;
   height: 100vh;
   width: 100vw;
   overflow: hidden;
   padding: 12px;
   box-sizing: border-box;
-  background: var(--ym-outer-bg);
+  background: linear-gradient(155deg, #A9C4F5 0%, #C7A5ED 36%, #E6A8DD 70%, #F5BE9B 100%);
   font-family: "Space Mono", monospace;
   color: var(--ym-text);
-  transition: background 0.28s ease, color 0.22s ease;
+  transition: color 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Smooth GPU crossfade layer for Dark outer backdrop */
+.ym-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, #17142B 0%, #211A3B 38%, #30244E 74%, #40305E 100%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ym-shell.ym-dark::before {
+  opacity: 1;
 }
 
 /* Dark Mode Tokens — Midnight Y2K (Section 12) */
@@ -98,6 +115,8 @@
    THREE-COLUMN PROPORTIONAL GRID (24% | 56% | 20%)
    ========================================================================== */
 .ym-grid {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   display: grid;
@@ -115,14 +134,24 @@
   flex-direction: column;
   min-height: 0;
   min-width: 0;
-  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    background-color 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.32s ease;
 }
 
 /* ==========================================================================
    03. LEFT SIDEBAR (24%)
    ========================================================================== */
 .ym-sidebar {
-  background: var(--ym-sidebar-bg);
+  background-color: #E6D5FF;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(213, 201, 250, 0.1) 100%);
+}
+
+.ym-dark .ym-sidebar {
+  background-color: #211B39;
+  background-image: linear-gradient(180deg, rgba(64, 48, 94, 0.28) 0%, rgba(23, 20, 43, 0.15) 100%);
 }
 
 .ym-brand-header {
@@ -498,13 +527,22 @@
 
 .ym-chat-header {
   padding: 10px 16px;
-  background: var(--ym-header-bg);
+  background-color: #F5C5E2;
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0%, rgba(213, 201, 250, 0.25) 100%);
   border-bottom: 2px solid var(--ym-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-shrink: 0;
+  transition:
+    background-color 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ym-dark .ym-chat-header {
+  background-color: #39254F;
+  background-image: linear-gradient(90deg, rgba(185, 111, 207, 0.14) 0%, rgba(129, 159, 239, 0.12) 100%);
 }
 
 .ym-chat-header-left {
@@ -544,23 +582,67 @@
   position: relative;
 }
 
-/* Theme Toggle Pill (Sun / Crescent Moon) */
+/* Sleek Animated Sun / Crescent Moon Theme Switch */
 .ym-theme-toggle {
   height: 34px;
-  padding: 0 10px;
+  padding: 3px 10px 3px 4px;
   border-radius: 999px;
-  background: var(--ym-pill-bg);
+  background-color: var(--ym-pill-bg);
   border: 2px solid var(--ym-border);
   box-shadow: var(--ym-shadow-sm);
   color: var(--ym-text);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   cursor: pointer;
   font-family: "Space Mono", monospace;
   font-size: 11px;
   font-weight: 700;
-  transition: background 0.2s ease, transform 0.1s ease;
+  transition:
+    background-color 0.32s ease,
+    border-color 0.32s ease,
+    color 0.32s ease,
+    transform 0.12s ease;
+}
+
+.ym-toggle-track {
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background-color: #E6D5FF;
+  border: 1.5px solid var(--ym-border);
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  transition: background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.35s ease;
+}
+
+.ym-theme-toggle.is-dark .ym-toggle-track {
+  background-color: #45335F;
+}
+
+.ym-toggle-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #FFF7FC;
+  border: 1.5px solid #30243D;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(0);
+  transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1), background-color 0.3s ease;
+}
+
+.ym-theme-toggle.is-dark .ym-toggle-thumb {
+  transform: translateX(18px);
+  background-color: #B9A0FF;
+}
+
+.ym-toggle-label {
+  min-width: 34px;
+  text-align: left;
 }
 
 .ym-theme-toggle:hover {
@@ -619,21 +701,33 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background-color: var(--ym-chat-bg);
+  background-color: #D1B9FA;
   background-image:
-    linear-gradient(to right, var(--ym-chat-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--ym-chat-grid) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.36) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.36) 1px, transparent 1px),
     linear-gradient(160deg, #B9C8FF 0%, #D1B9FA 45%, #EBB7E8 80%, #F7C7DE 100%);
   background-size: 26px 26px, 26px 26px, 100% 100%;
   overflow: hidden;
-  transition: background-color 0.28s ease;
 }
 
-.ym-dark .ym-canvas-wrap {
+/* Smooth GPU crossfade layer for Dark canvas + grid */
+.ym-canvas-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background-image:
-    linear-gradient(to right, var(--ym-chat-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--ym-chat-grid) 1px, transparent 1px),
+    linear-gradient(to right, rgba(185, 160, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(185, 160, 255, 0.08) 1px, transparent 1px),
     linear-gradient(160deg, #1B1734 0%, #241C44 50%, #2E2152 100%);
+  background-size: 26px 26px, 26px 26px, 100% 100%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ym-dark .ym-canvas-wrap::before {
+  opacity: 1;
 }
 
 /* Decorative Stars in Canvas */
@@ -647,6 +741,7 @@
 .ym-star-svg {
   position: absolute;
   opacity: 0.85;
+  transition: fill 0.38s ease;
 }
 
 /* Hero Statue Positioned Larger on Lower-Right Side Behind Messages */
@@ -672,16 +767,25 @@
     linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.92) 24%, #000 100%),
     linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 14%, #000 100%);
   mask-composite: intersect;
-  transition: opacity 0.25s ease;
 }
 
-.ym-statue-backdrop img {
+.ym-statue-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: bottom right;
-  image-rendering: auto;
   display: block;
+  transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ym-statue-img.is-visible {
+  opacity: 1;
+}
+
+.ym-statue-img.is-hidden {
+  opacity: 0;
 }
 
 .ym-messages-scroll {
@@ -886,11 +990,12 @@
 /* Composer */
 .ym-composer-area {
   padding: 10px 14px 12px;
-  background: var(--ym-chat-bg);
+  background: transparent;
   border-top: 1.5px solid var(--ym-subtle-border);
   position: relative;
   z-index: 3;
   flex-shrink: 0;
+  transition: border-color 0.38s ease;
 }
 
 .ym-pending-attachments {
@@ -1052,17 +1157,32 @@
    10. RIGHT CONTACT INFO PANEL (20%)
    ========================================================================== */
 .ym-contact-panel {
-  background: var(--ym-panel-bg);
+  background-color: #EFE6FF;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(245, 213, 240, 0.16) 100%);
+}
+
+.ym-dark .ym-contact-panel {
+  background-color: #241C3A;
+  background-image: linear-gradient(180deg, rgba(64, 48, 94, 0.24) 0%, rgba(23, 20, 43, 0.14) 100%);
 }
 
 .ym-contact-titlebar {
   padding: 8px 12px;
-  background: var(--ym-header-bg);
+  background-color: #F5C5E2;
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0%, rgba(213, 201, 250, 0.25) 100%);
   border-bottom: 2px solid var(--ym-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-shrink: 0;
+  transition:
+    background-color 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ym-dark .ym-contact-titlebar {
+  background-color: #39254F;
+  background-image: linear-gradient(90deg, rgba(185, 111, 207, 0.14) 0%, rgba(129, 159, 239, 0.12) 100%);
 }
 
 .ym-contact-title {
@@ -1325,4 +1445,20 @@
 
 .ym-shell .modal-subtitle {
   color: var(--ym-text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ym-shell,
+  .ym-shell::before,
+  .ym-canvas-wrap::before,
+  .ym-panel,
+  .ym-chat-header,
+  .ym-contact-titlebar,
+  .ym-statue-img,
+  .ym-toggle-track,
+  .ym-toggle-thumb,
+  .ym-bubble,
+  .ym-composer-box {
+    transition: none !important;
+  }
 }
