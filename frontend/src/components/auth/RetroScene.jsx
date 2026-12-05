@@ -1,6 +1,13 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import ClassicalBustIllustration from "./ClassicalBustIllustration";
 import { playBeepSound } from "../../utils/retroAudio";
+import {
+  startBackgroundMusic,
+  pauseBackgroundMusic,
+  setMusicVolume,
+  switchTrack,
+  getCurrentTrackName,
+} from "../../utils/y2kMusicPlayer";
 
 const CrescentMoon = ({ className = "" }) => (
   <svg
@@ -112,7 +119,7 @@ const PixelHeartBubble = ({ className = "" }) => (
   </svg>
 );
 
-const PixelCassette = () => (
+const PixelCassette = ({ trackName = "LO-FI MIX" }) => (
   <svg
     viewBox="0 0 120 72"
     fill="none"
@@ -127,7 +134,7 @@ const PixelCassette = () => (
     {/* Label stripe */}
     <rect x="14" y="14" width="92" height="10" rx="2" fill="#FFF0D6" />
     <text x="60" y="22" textAnchor="middle" fill="#29233A" fontSize="7" fontFamily="'Space Mono', monospace" fontWeight="700">
-      LO-FI MIX
+      {trackName}
     </text>
     {/* Tape window */}
     <rect x="26" y="27" width="68" height="16" rx="8" fill="#A9CBF6" stroke="#29233A" strokeWidth="1.8" />
@@ -148,6 +155,52 @@ const PixelCassette = () => (
 const RetroScene = ({ mode = "login" }) => {
   const [isPlaying, setIsPlaying] = useState(true);
   const [volume, setVolume] = useState(72);
+  const [trackName, setTrackName] = useState(() => getCurrentTrackName());
+  const [progress, setProgress] = useState(18);
+
+  useEffect(() => {
+    setMusicVolume(volume);
+  }, [volume]);
+
+  useEffect(() => {
+    if (!isPlaying) {
+      pauseBackgroundMusic();
+      return;
+    }
+
+    const startedImmediately = startBackgroundMusic((pct) => setProgress(pct));
+
+    // If browser autoplay policy blocks audio until first gesture, unlock on first interaction
+    const unlockAudio = () => {
+      if (isPlaying) {
+        startBackgroundMusic((pct) => setProgress(pct));
+      }
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
+    };
+
+    if (!startedImmediately) {
+      window.addEventListener("pointerdown", unlockAudio, { once: true });
+      window.addEventListener("keydown", unlockAudio, { once: true });
+    }
+
+    return () => {
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
+      pauseBackgroundMusic();
+    };
+  }, [isPlaying]);
+
+  const handleTogglePlay = () => {
+    playBeepSound(isPlaying ? 640 : 980);
+    setIsPlaying((p) => !p);
+  };
+
+  const handleSwitchTrack = (dir) => {
+    playBeepSound(dir > 0 ? 880 : 760);
+    const nextName = switchTrack(dir);
+    setTrackName(nextName);
+  };
 
   const chatPrompt =
     mode === "register"
@@ -183,19 +236,22 @@ const RetroScene = ({ mode = "login" }) => {
         <div className="y2k-player-body">
           <div className="y2k-cassette-stage">
             <span className="y2k-music-note y2k-note-1" aria-hidden="true">♪</span>
-            <PixelCassette />
+            <PixelCassette trackName={trackName} />
             <span className="y2k-music-note y2k-note-2" aria-hidden="true">♫</span>
           </div>
 
           <div className="y2k-progress-track" aria-hidden="true">
-            <div className={`y2k-progress-fill ${isPlaying ? "playing" : ""}`} />
+            <div
+              className="y2k-progress-fill"
+              style={{ width: `${Math.max(8, progress)}%` }}
+            />
           </div>
 
           <div className="y2k-player-controls">
             <button
               type="button"
               className="y2k-media-btn"
-              onClick={() => playBeepSound(760)}
+              onClick={() => handleSwitchTrack(-1)}
               aria-label="Previous track"
             >
               |◀◀
@@ -203,10 +259,7 @@ const RetroScene = ({ mode = "login" }) => {
             <button
               type="button"
               className="y2k-media-btn y2k-media-play"
-              onClick={() => {
-                playBeepSound(isPlaying ? 640 : 980);
-                setIsPlaying((p) => !p);
-              }}
+              onClick={handleTogglePlay}
               aria-label={isPlaying ? "Pause music" : "Play music"}
             >
               {isPlaying ? "❚❚" : "▶"}
@@ -214,7 +267,7 @@ const RetroScene = ({ mode = "login" }) => {
             <button
               type="button"
               className="y2k-media-btn"
-              onClick={() => playBeepSound(880)}
+              onClick={() => handleSwitchTrack(1)}
               aria-label="Next track"
             >
               ▶▶|
