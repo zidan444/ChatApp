@@ -8,15 +8,15 @@
   --ym-sidebar-bg: linear-gradient(180deg, #EFE6FF 0%, #E6D5FF 55%, #DFC8FA 100%);
   --ym-window-bg: #FFFFFF;
   --ym-header-bg: linear-gradient(90deg, #F8D1E4 0%, #F5C5E2 55%, #EBC4F2 100%);
-  --ym-chat-bg: #FFF1E7;
-  --ym-chat-grid: rgba(212, 168, 174, 0.16);
-  --ym-panel-bg: linear-gradient(180deg, #FFF7F2 0%, #F7ECFF 100%);
-  --ym-surface: #FFF8F2;
+  --ym-chat-bg: #DCE0FF;
+  --ym-chat-grid: rgba(255, 255, 255, 0.36);
+  --ym-panel-bg: linear-gradient(180deg, #EFE6FF 0%, #E6D5FF 55%, #F5D5F0 100%);
+  --ym-surface: #FFF8FE;
   --ym-surface-hover: #F5E8FF;
   --ym-active-row: #D5C9FA;
-  --ym-incoming-bg: #F8D1E4;
+  --ym-incoming-bg: #FFE0F0;
   --ym-incoming-text: #332840;
-  --ym-outgoing-bg: #D5C9FA;
+  --ym-outgoing-bg: #FFF7FC;
   --ym-outgoing-text: #332840;
   --ym-composer-bg: #FFF3E5;
   --ym-input-bg: #FFF9F2;
@@ -623,7 +623,7 @@
   background-image:
     linear-gradient(to right, var(--ym-chat-grid) 1px, transparent 1px),
     linear-gradient(to bottom, var(--ym-chat-grid) 1px, transparent 1px),
-    linear-gradient(135deg, #FFF1E7 0%, #FBF0F8 58%, #E6D8FC 100%);
+    linear-gradient(160deg, #B9C8FF 0%, #D1B9FA 45%, #EBB7E8 80%, #F7C7DE 100%);
   background-size: 26px 26px, 26px 26px, 100% 100%;
   overflow: hidden;
   transition: background-color 0.28s ease;
@@ -633,7 +633,7 @@
   background-image:
     linear-gradient(to right, var(--ym-chat-grid) 1px, transparent 1px),
     linear-gradient(to bottom, var(--ym-chat-grid) 1px, transparent 1px),
-    linear-gradient(135deg, #1D1932 0%, #231C3E 58%, #281E49 100%);
+    linear-gradient(160deg, #1B1734 0%, #241C44 50%, #2E2152 100%);
 }
 
 /* Decorative Stars in Canvas */
@@ -649,28 +649,28 @@
   opacity: 0.85;
 }
 
-/* Hero Statue Positioned on Lower-Right Side Behind Messages */
+/* Hero Statue Positioned Larger on Lower-Right Side Behind Messages */
 .ym-statue-backdrop {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 32%;
-  min-width: 210px;
-  max-width: 340px;
+  width: 46%;
+  min-width: 280px;
+  max-width: 480px;
   aspect-ratio: 3 / 4;
-  max-height: 92%;
+  max-height: 98%;
   pointer-events: none;
   user-select: none;
   z-index: 1;
-  opacity: 0.94;
-  /* Softly feather left & top edges so artwork melts seamlessly into canvas */
+  opacity: 0.96;
+  /* Softly feather left & top edges so artwork melts seamlessly into full-canvas gradient */
   -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.92) 26%, #000 100%),
-    linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 18%, #000 100%);
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.92) 24%, #000 100%),
+    linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 14%, #000 100%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.92) 26%, #000 100%),
-    linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 18%, #000 100%);
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.92) 24%, #000 100%),
+    linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 14%, #000 100%);
   mask-composite: intersect;
   transition: opacity 0.25s ease;
 }
@@ -1292,9 +1292,9 @@
   }
 
   .ym-statue-backdrop {
-    width: 44%;
-    min-width: 150px;
-    opacity: 0.78;
+    width: 62%;
+    min-width: 200px;
+    opacity: 0.86;
   }
 
   .ym-msg-row {
