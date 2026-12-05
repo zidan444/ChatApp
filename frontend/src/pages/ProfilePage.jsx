@@ -4,10 +4,12 @@ import { useSelector, useDispatch } from "react-redux";
 import { fetchProfile, updateProfile, logout } from "../store/authSlice";
 import { useNavigate } from "react-router-dom";
 import { playBeepSound, playKeyPressSound } from "../utils/retroAudio";
+import { useY2KTheme } from "../utils/useY2KTheme";
 
 const ProfilePage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { isDark, toggleTheme } = useY2KTheme();
   const { user, loading, error, token } = useSelector((state) => state.auth);
 
   const [form, setForm] = useState({
@@ -78,7 +80,7 @@ const ProfilePage = () => {
     const result = await dispatch(updateProfile(payload));
 
     if (updateProfile.fulfilled.match(result)) {
-      setSuccessMsg("OPERATOR DOSSIER UPDATED SUCCESSFULLY");
+      setSuccessMsg("Profile updated successfully!");
       setForm((f) => ({
         ...f,
         currentPassword: "",
@@ -95,33 +97,30 @@ const ProfilePage = () => {
     .slice(0, 2);
 
   return (
-    <div className="profile-root">
+    <div className={`profile-root ${isDark ? "profile-dark" : ""}`}>
       <div className="profile-card">
         {/* Y2K Window Title Bar */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "8px 14px",
-            background: "linear-gradient(90deg, #EBA5D5 0%, #C99BEF 55%, #A9CBF6 100%)",
-            borderBottom: "2.5px solid #29233A",
-          }}
-        >
-          <span
-            style={{
-              fontFamily: "var(--font-vt)",
-              fontSize: "22px",
-              fontWeight: 700,
-              color: "#29233A",
-            }}
-          >
+        <div className="profile-titlebar">
+          <span className="profile-titlebar-text">
             DreamChat // Profile.exe
           </span>
-          <div style={{ display: "flex", gap: "5px" }} aria-hidden="true">
-            <span className="y2k-win-btn">_</span>
-            <span className="y2k-win-btn">□</span>
-            <span className="y2k-win-btn">×</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <button
+              type="button"
+              className="btn-secondary"
+              style={{ padding: "3px 10px", fontSize: "11px" }}
+              onClick={() => {
+                playBeepSound(1050);
+                toggleTheme();
+              }}
+            >
+              {isDark ? "🌙 Night" : "☀️ Day"}
+            </button>
+            <div style={{ display: "flex", gap: "5px" }} aria-hidden="true">
+              <span className="y2k-win-btn">_</span>
+              <span className="y2k-win-btn">□</span>
+              <span className="y2k-win-btn">×</span>
+            </div>
           </div>
         </div>
 
@@ -224,13 +223,13 @@ const ProfilePage = () => {
             </div>
 
             <div>
-              <h2 style={{ fontFamily: "var(--font-vt)", fontSize: "30px", color: "#29233A", margin: 0 }}>
-                {form.name || "USER PROFILE"}
+              <h2 className="profile-display-name">
+                {form.name || "User Profile"}
               </h2>
-              <p style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--cyan)", marginTop: "2px" }}>
+              <p className="profile-id-line">
                 DREAMCHAT ID: {user?._id || "USER_01"}
               </p>
-              <p style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--text-muted)", marginTop: "2px" }}>
+              <p className="profile-sub-line">
                 PASTEL OS v3.84 // ACCOUNT SETTINGS
               </p>
             </div>
@@ -272,7 +271,7 @@ const ProfilePage = () => {
         {/* Update Form */}
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="auth-field">
-            <label htmlFor="name">OPERATOR ALIAS (NAME)</label>
+            <label htmlFor="name">Display Name</label>
             <div className="auth-input-wrapper">
               <span className="auth-input-icon">👤</span>
               <input
@@ -287,7 +286,7 @@ const ProfilePage = () => {
           </div>
 
           <div className="auth-field">
-            <label htmlFor="email">FREQUENCY ADDRESS (EMAIL)</label>
+            <label htmlFor="email">Email Address</label>
             <div className="auth-input-wrapper">
               <span className="auth-input-icon">✉</span>
               <input
@@ -306,13 +305,13 @@ const ProfilePage = () => {
             paddingTop: "16px",
             marginTop: "10px"
           }}>
-            <p style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--cyan)", marginBottom: "14px" }}>
-              CHANGE SECURITY CIPHER (OPTIONAL)
+            <p className="profile-section-label">
+              Change Password (Optional)
             </p>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
               <div className="auth-field">
-                <label htmlFor="currentPassword">CURRENT CIPHER</label>
+                <label htmlFor="currentPassword">Current Password</label>
                 <div className="auth-input-wrapper">
                   <span className="auth-input-icon">🔑</span>
                   <input
@@ -327,7 +326,7 @@ const ProfilePage = () => {
               </div>
 
               <div className="auth-field">
-                <label htmlFor="newPassword">NEW CIPHER</label>
+                <label htmlFor="newPassword">New Password</label>
                 <div className="auth-input-wrapper">
                   <span className="auth-input-icon">🔒</span>
                   <input
@@ -350,7 +349,7 @@ const ProfilePage = () => {
               disabled={loading}
               style={{ width: "auto", padding: "12px 28px" }}
             >
-              {loading ? "SAVING DOSSIER..." : "SAVE DOSSIER DATA ➤"}
+              {loading ? "Saving Profile..." : "Save Changes"}
             </button>
           </div>
           </form>

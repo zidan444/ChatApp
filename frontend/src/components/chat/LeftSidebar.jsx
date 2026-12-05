@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { formatMessageTime } from "../../utils/dateFormat";
 
 const PixelHeartLogo = () => (
@@ -88,6 +88,25 @@ const LeftSidebar = ({
 }) => {
   const [filterTab, setFilterTab] = useState("all");
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
+  const settingsRef = useRef(null);
+
+  useEffect(() => {
+    if (!showSettingsMenu) return;
+    const handleOutside = (e) => {
+      if (settingsRef.current && !settingsRef.current.contains(e.target)) {
+        setShowSettingsMenu(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === "Escape") setShowSettingsMenu(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, [showSettingsMenu]);
 
   const unreadChatsCount = chats.filter((c) => (c.unreadCount || 0) > 0).length;
   const groupsCount = chats.filter((c) => c.isGroup).length;
@@ -345,7 +364,7 @@ const LeftSidebar = ({
       </div>
 
       {/* Bottom Profile Bar */}
-      <div className="ym-sidebar-footer" style={{ position: "relative" }}>
+      <div ref={settingsRef} className="ym-sidebar-footer" style={{ position: "relative" }}>
         <div className="ym-footer-user" onClick={onOpenProfile} title="Open Profile">
           <div className="ym-avatar-wrap">
             <UserAvatar src={user?.avatar} fallback={user?.name} size={36} />

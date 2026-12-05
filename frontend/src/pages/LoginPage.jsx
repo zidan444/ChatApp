@@ -1,5 +1,5 @@
 // src/pages/LoginPage.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { loginUser } from "../store/authSlice";
 import { Link, useNavigate } from "react-router-dom";
@@ -16,10 +16,20 @@ const LoginPage = () => {
   const { loading, error } = useSelector((state) => state.auth);
 
   const [showPassword, setShowPassword] = useState(false);
+  const [slowServer, setSlowServer] = useState(false);
   const [form, setForm] = useState({
     email: "",
     password: "",
   });
+
+  useEffect(() => {
+    if (!loading) {
+      setSlowServer(false);
+      return;
+    }
+    const timer = setTimeout(() => setSlowServer(true), 3000);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   const handleChange = (e) => {
     playKeyPressSound();
@@ -149,6 +159,21 @@ const LoginPage = () => {
         {error && (
           <div className="y2k-error-box" role="alert">
             SYSTEM ALERT: {error}
+          </div>
+        )}
+
+        {slowServer && loading && (
+          <div
+            style={{
+              background: "#FFF0D6",
+              border: "2px solid #29233A",
+              borderRadius: "6px",
+              padding: "8px 12px",
+              fontSize: "11.5px",
+              color: "#30283B",
+            }}
+          >
+            Waking up server... first request can take ~30s on Render.
           </div>
         )}
 

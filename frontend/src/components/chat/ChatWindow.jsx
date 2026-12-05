@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { UserAvatar } from "./LeftSidebar";
 import { formatMessageTime, formatMessageDate } from "../../utils/dateFormat";
 import statueLight from "../../assets/statue-hero-light.jpg";
@@ -48,6 +48,32 @@ const ChatWindow = ({
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
+  const moreMenuRef = useRef(null);
+  const composerRef = useRef(null);
+
+  useEffect(() => {
+    if (!showMoreMenu && !showEmojiTray) return;
+    const handleOutside = (e) => {
+      if (showMoreMenu && moreMenuRef.current && !moreMenuRef.current.contains(e.target)) {
+        setShowMoreMenu(false);
+      }
+      if (showEmojiTray && composerRef.current && !composerRef.current.contains(e.target)) {
+        setShowEmojiTray(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === "Escape") {
+        setShowMoreMenu(false);
+        setShowEmojiTray(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, [showMoreMenu, showEmojiTray]);
 
   const handleFileSelect = (e) => {
     const file = e.target.files?.[0];
@@ -207,49 +233,51 @@ const ChatWindow = ({
                 ⓘ
               </button>
 
-              <button
-                type="button"
-                className="ym-icon-btn"
-                onClick={() => setShowMoreMenu((m) => !m)}
-                title="More options"
-                aria-label="More options"
-              >
-                •••
-              </button>
+              <div ref={moreMenuRef} style={{ position: "relative", display: "inline-flex" }}>
+                <button
+                  type="button"
+                  className="ym-icon-btn"
+                  onClick={() => setShowMoreMenu((m) => !m)}
+                  title="More options"
+                  aria-label="More options"
+                >
+                  •••
+                </button>
 
-              {showMoreMenu && (
-                <div className="ym-more-menu">
-                  {isGroup && (
+                {showMoreMenu && (
+                  <div className="ym-more-menu">
+                    {isGroup && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowMoreMenu(false);
+                          onOpenGroupInfo();
+                        }}
+                      >
+                        Group Info & Members
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
                         setShowMoreMenu(false);
-                        onOpenGroupInfo();
+                        onToggleMobileContactDrawer();
                       }}
                     >
-                      Group Info & Members
+                      Contact Details
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowMoreMenu(false);
-                      onToggleMobileContactDrawer();
-                    }}
-                  >
-                    Contact Details
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowMoreMenu(false);
-                      onToggleChatSearch();
-                    }}
-                  >
-                    {showChatSearch ? "Hide Search" : "Find in Chat"}
-                  </button>
-                </div>
-              )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMoreMenu(false);
+                        onToggleChatSearch();
+                      }}
+                    >
+                      {showChatSearch ? "Hide Search" : "Find in Chat"}
+                    </button>
+                  </div>
+                )}
+              </div>
             </>
           )}
 
@@ -453,7 +481,7 @@ const ChatWindow = ({
             </div>
 
             {/* Bottom Composer */}
-            <div className="ym-composer-area">
+            <div ref={composerRef} className="ym-composer-area">
               {pendingAttachments.length > 0 && (
                 <div className="ym-pending-attachments">
                   {pendingAttachments.map((att, idx) => (

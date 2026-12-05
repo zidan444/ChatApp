@@ -227,22 +227,44 @@ const chatSlice = createSlice({
     setSelectedChat(state, action) {
       state.selectedChat = action.payload;
       state.messages = [];
+      if (action.payload?._id) {
+        const idx = state.chats.findIndex((c) => c._id === action.payload._id);
+        if (idx !== -1) {
+          state.chats[idx].unreadCount = 0;
+        }
+      }
     },
     addIncomingMessage(state, action) {
       const msg = action.payload;
-      if (
-        state.selectedChat &&
-        msg.chat &&
-        msg.chat._id === state.selectedChat._id
-      ) {
-        state.messages.push(msg);
+      const msgChatId = msg?.chat?._id || msg?.chat;
+      const isSelectedChat =
+        Boolean(state.selectedChat && msgChatId && msgChatId === state.selectedChat._id);
+
+      if (isSelectedChat) {
+        const alreadyInList = state.messages.some((m) => m._id && m._id === msg._id);
+        if (!alreadyInList) {
+          state.messages.push(msg);
+        }
       }
 
-      const idx = state.chats.findIndex((c) => c._id === msg.chat._id);
-      if (idx !== -1) {
-        state.chats[idx].latestMessage = msg;
-      } else {
-        state.chats.unshift(msg.chat);
+      if (msgChatId) {
+        const idx = state.chats.findIndex((c) => c._id === msgChatId);
+        if (idx !== -1) {
+          const [targetChat] = state.chats.splice(idx, 1);
+          targetChat.latestMessage = msg;
+          if (!isSelectedChat) {
+            targetChat.unreadCount = (targetChat.unreadCount || 0) + 1;
+          } else {
+            targetChat.unreadCount = 0;
+          }
+          state.chats.unshift(targetChat);
+        } else if (msg.chat && typeof msg.chat === "object") {
+          state.chats.unshift({
+            ...msg.chat,
+            latestMessage: msg,
+            unreadCount: isSelectedChat ? 0 : 1,
+          });
+        }
       }
     },
   },
@@ -292,7 +314,9 @@ const chatSlice = createSlice({
           (c) => c._id === action.payload.chat._id
         );
         if (idx !== -1) {
-          state.chats[idx].latestMessage = action.payload;
+          const [updatedChat] = state.chats.splice(idx, 1);
+          updatedChat.latestMessage = action.payload;
+          state.chats.unshift(updatedChat);
         }
       })
       .addCase(sendMessage.rejected, (state, action) => {
