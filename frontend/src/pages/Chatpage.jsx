@@ -29,6 +29,11 @@ import {
 
 import { searchUsers, clearUserSearch, fetchAllUsers } from "../store/userSlice";
 import {
+  Y2KDesktopDock,
+  Y2KChatWelcome,
+  Y2KRightWidgets,
+} from "../components/chat/Y2KDesktopWidgets";
+import {
   setSoundEnabled,
   getSoundEnabled,
   playKeyPressSound,
@@ -163,6 +168,7 @@ const ChatPage = () => {
   const [messageText, setMessageText] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [searchMode, setSearchMode] = useState(false);
+  const [contactTab, setContactTab] = useState("all");
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [isTyping, setIsTyping] = useState(false);
   const [typingChatId, setTypingChatId] = useState(null);
@@ -645,19 +651,19 @@ const ChatPage = () => {
       style={{ height: "100vh" }}
       onClick={() => setActiveReactionMsgId(null)}
     >
-      {/* TOP FUTURISTIC QUANTUM TELEMETRY HUD BAR */}
+      {/* TOP Y2K PASTEL OS MENU BAR */}
       <header className="retro-system-bar">
         <div className="system-bar-brand">
           <div className="system-status-dot" />
-          <span>DREAMCHAT // OS v3.84</span>
-          <span style={{ color: "var(--cyan)", fontSize: "11px", marginLeft: "6px" }}>[LATENCY: {quantumLatency}ms]</span>
-          <span style={{ color: "var(--amber)", fontSize: "11px" }}>[NEURAL: {neuralCpuLoad}%]</span>
+          <span>DreamChat OS</span>
+          <span style={{ fontSize: "13px", opacity: 0.75 }}>v3.84</span>
         </div>
 
         <div className="system-bar-actions">
-          <span style={{ color: "var(--cyan)", marginRight: "4px" }}>TIME: {currentTime}</span>
+          <span style={{ color: "#29233A", fontWeight: 700, fontSize: "12px", marginRight: "4px" }}>
+            {currentTime}
+          </span>
 
-          {/* COLOR THEME DIAL BUTTON */}
           <button
             className="retro-chip-btn active"
             onClick={(e) => {
@@ -665,45 +671,17 @@ const ChatPage = () => {
               playBeepSound(1000);
               setShowPaletteModal(true);
             }}
-            style={{
-              borderColor: activeThemeObj.color,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "6px"
-            }}
-            title="Open Color Palette Dial Matrix"
+            title="Open Color Palette"
           >
-            <span
-              style={{
-                width: "12px",
-                height: "12px",
-                borderRadius: "50%",
-                background: "conic-gradient(#00f3ff, #ff007f, #39ff14, #ffb700, #a855f7, #00f3ff)",
-                boxShadow: `0 0 6px ${activeThemeObj.color}`,
-                border: "1px solid #fff",
-                display: "inline-block"
-              }}
-            />
-            🎨 THEME COLOR ▾
+            🎨 THEME
           </button>
 
-          {/* WALLPAPER PATTERN CYCLE BUTTON */}
           <button
             className="retro-chip-btn"
             onClick={cycleWallpaper}
-            title="Cycle Chat Background Wallpaper Pattern"
+            title="Cycle Chat Grid Pattern"
           >
-            🖼️ {wallpaperList.find((w) => w.id === chatWallpaper)?.label || "WALLPAPER"} ▾
-          </button>
-
-          <button
-            className={`retro-chip-btn ${crtEnabled ? "active" : ""}`}
-            onClick={() => {
-              playBeepSound(1000);
-              setCrtEnabled(!crtEnabled);
-            }}
-          >
-            [CRT: {crtEnabled ? "ON" : "OFF"}]
+            🖼️ GRID
           </button>
 
           <button
@@ -715,7 +693,7 @@ const ChatPage = () => {
               playBeepSound(1200);
             }}
           >
-            [SFX: {soundFxEnabled ? "ON" : "OFF"}]
+            SFX: {soundFxEnabled ? "ON" : "OFF"}
           </button>
 
           <button
@@ -724,9 +702,8 @@ const ChatPage = () => {
               playBeepSound(900);
               navigate("/profile");
             }}
-            style={{ color: "var(--amber)", borderColor: "var(--amber)" }}
           >
-            [DOSSIER]
+            PROFILE
           </button>
 
           <button
@@ -736,19 +713,31 @@ const ChatPage = () => {
               dispatch(logout());
               navigate("/login");
             }}
-            style={{ color: "var(--magenta)", borderColor: "var(--magenta)" }}
+            style={{ background: "#FFCDD8", color: "#7D1138" }}
           >
-            [EXIT]
+            SIGN OUT
           </button>
         </div>
       </header>
 
-      {/* MAIN CHAT APPLICATION CONTAINER */}
+      {/* MAIN Y2K DESKTOP WORKSPACE */}
       <div className="chat-app-root">
-        {/* LEFT TERMINAL CONTACT DIRECTORY */}
+        {/* FAR-LEFT Y2K DESKTOP SHORTCUT DOCK */}
+        <Y2KDesktopDock
+          onNewGroup={() => setShowGroupModal(true)}
+          onOpenPalette={() => setShowPaletteModal(true)}
+          onCycleWallpaper={cycleWallpaper}
+          onOpenProfile={() => navigate("/profile")}
+          onLogout={() => {
+            dispatch(logout());
+            navigate("/login");
+          }}
+        />
+
+        {/* LEFT WINDOW: Contacts.exe */}
         <aside className="chat-sidebar hud-card">
           <div className="sidebar-header">
-            <span className="sidebar-title">[ CONTACTS ]</span>
+            <span className="sidebar-title">Contacts.exe</span>
             <button
               className="retro-chip-btn"
               onClick={() => {
@@ -756,7 +745,40 @@ const ChatPage = () => {
                 setShowGroupModal(true);
               }}
             >
-              + NEW GROUP
+              + GROUP
+            </button>
+          </div>
+
+          <div className="y2k-contact-tabs">
+            <button
+              type="button"
+              className={`y2k-contact-tab ${contactTab === "all" ? "active" : ""}`}
+              onClick={() => {
+                playBeepSound(950);
+                setContactTab("all");
+              }}
+            >
+              ALL
+            </button>
+            <button
+              type="button"
+              className={`y2k-contact-tab ${contactTab === "chats" ? "active" : ""}`}
+              onClick={() => {
+                playBeepSound(950);
+                setContactTab("chats");
+              }}
+            >
+              CHATS ({chats.length})
+            </button>
+            <button
+              type="button"
+              className={`y2k-contact-tab ${contactTab === "online" ? "active" : ""}`}
+              onClick={() => {
+                playBeepSound(950);
+                setContactTab("online");
+              }}
+            >
+              ONLINE ({onlineUsers.filter((id) => id !== currentUserId).length})
             </button>
           </div>
 
@@ -839,22 +861,44 @@ const ChatPage = () => {
                       .filter((id) => id && id !== currentUserId)
                   );
 
-                  const otherRegisteredUsers = (allUsers || []).filter((u) => {
-                    const uid = getEntityId(u);
-                    return uid && uid !== currentUserId && !existingDirectUserIds.has(uid);
-                  });
+                  const visibleChats =
+                    contactTab === "online"
+                      ? chats.filter((c) => {
+                          if (c.isGroup) return false;
+                          const { primaryOther } = getChatTitleAndUser(c);
+                          return primaryOther && onlineUsers.includes(getEntityId(primaryOther));
+                        })
+                      : chats;
 
-                  if (chats.length === 0 && otherRegisteredUsers.length === 0) {
+                  const otherRegisteredUsers =
+                    contactTab === "chats"
+                      ? []
+                      : (allUsers || []).filter((u) => {
+                          const uid = getEntityId(u);
+                          if (!uid || uid === currentUserId || existingDirectUserIds.has(uid)) {
+                            return false;
+                          }
+                          if (contactTab === "online") {
+                            return onlineUsers.includes(uid);
+                          }
+                          return true;
+                        });
+
+                  if (visibleChats.length === 0 && otherRegisteredUsers.length === 0) {
                     return (
                       <p style={{ padding: "16px", fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--text-muted)" }}>
-                        {loadingAllUsers ? "SCANNING REGISTERED NODES..." : "NO ACTIVE COMMS CANALS"}
+                        {loadingAllUsers
+                          ? "Loading contacts..."
+                          : contactTab === "online"
+                          ? "No users online right now"
+                          : "No contacts yet"}
                       </p>
                     );
                   }
 
                   return (
                     <>
-                      {chats.map((chat, index) => {
+                      {visibleChats.map((chat, index) => {
                         const isGroup = chat.isGroup;
                         const { title, primaryOther } = getChatTitleAndUser(chat);
                         const displayTitle = isGroup ? chat.name || title : title;
@@ -1003,8 +1047,24 @@ const ChatPage = () => {
           </div>
         </aside>
 
-        {/* RIGHT SCI-FI DATA STREAM PANEL */}
+        {/* CENTER WINDOW: DreamChat_Room.exe */}
         <main className="chat-right-panel hud-card">
+          <div className="y2k-room-titlebar">
+            <span className="y2k-room-title">
+              {selectedChat
+                ? `Chat // ${
+                    selectedChat.isGroup
+                      ? selectedChat.name || "Group"
+                      : getChatTitleAndUser(selectedChat).title
+                  }`
+                : "DreamChat_Room.exe"}
+            </span>
+            <div className="y2k-window-controls" aria-hidden="true">
+              <span className="y2k-win-btn">_</span>
+              <span className="y2k-win-btn">□</span>
+              <span className="y2k-win-btn">×</span>
+            </div>
+          </div>
           {selectedChat ? (
             <>
               {/* CHAT HEADER */}
@@ -1267,45 +1327,22 @@ const ChatPage = () => {
                 )}
               </section>
 
-              {/* QUICK TERMINAL COMMAND CHIPS */}
+              {/* QUICK EMOJI BAR */}
               <div style={{
-                padding: "6px 20px",
+                padding: "6px 16px",
                 background: "#FFF8EE",
                 borderTop: "2px solid #29233A",
                 display: "flex",
                 gap: "8px",
                 alignItems: "center"
               }}>
-                <button
-                  className="retro-chip-btn"
-                  onClick={() => {
-                    playBeepSound();
-                    setMessageText("/status");
-                  }}
-                >
-                  /STATUS
-                </button>
-                <button
-                  className="retro-chip-btn"
-                  onClick={() => {
-                    playBeepSound();
-                    setMessageText("/help");
-                  }}
-                >
-                  /HELP
-                </button>
-                <button
-                  className="retro-chip-btn"
-                  onClick={() => {
-                    playBeepSound();
-                    setMessageText("/synth");
-                  }}
-                >
-                  /SYNTH
-                </button>
+                <span style={{ fontSize: "11px", color: "#6B5B82", fontWeight: 700 }}>
+                  Y2K CHAT •
+                </span>
 
                 {/* EMOJI BAR QUICK TOGGLE */}
                 <button
+                  type="button"
                   className={`retro-chip-btn ${showInputEmojiPicker ? "active" : ""}`}
                   onClick={() => {
                     playBeepSound();
@@ -1313,7 +1350,7 @@ const ChatPage = () => {
                   }}
                   style={{ marginLeft: "auto" }}
                 >
-                  😊 QUICK EMOJIS ▾
+                  😊 EMOJIS ▾
                 </button>
               </div>
 
@@ -1350,7 +1387,7 @@ const ChatPage = () => {
               <form className="chat-bottom-input" onSubmit={handleSendMessage}>
                 <input
                   type="text"
-                  placeholder="SYS_INPUT> Transmit message packet..."
+                  placeholder="Write a message..."
                   value={messageText}
                   onChange={handleTyping}
                 />
@@ -1359,42 +1396,24 @@ const ChatPage = () => {
                   disabled={!messageText.trim()}
                   className="send-btn"
                 >
-                  TRANSMIT ➤
+                  SEND ➤
                 </button>
               </form>
             </>
           ) : (
-            <div style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              height: "100%",
-              padding: "40px",
-              textAlign: "center"
-            }}>
-              <div style={{
-                fontSize: "48px",
-                marginBottom: "16px",
-                textShadow: "0 0 18px var(--cyan)"
-              }}>
-                💻
-              </div>
-              <h2 className="modal-title" style={{ fontSize: "28px" }}>
-                DREAMCHAT // READY TO CONNECT
-              </h2>
-              <p style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "13px",
-                color: "var(--text-muted)",
-                maxWidth: "400px",
-                marginTop: "8px"
-              }}>
-                SELECT A NODE FROM THE LEFT DIRECTORY OR RUN A USER SEARCH TO INITIATE AN ENCRYPTED CANAL.
-              </p>
-            </div>
+            <Y2KChatWelcome onNewGroup={() => setShowGroupModal(true)} />
           )}
         </main>
+
+        {/* RIGHT Y2K DESKTOP WIDGETS COLUMN */}
+        <Y2KRightWidgets
+          user={user}
+          onlineCount={onlineUsers.filter((id) => id !== currentUserId).length}
+          selectedChat={selectedChat}
+          onInsertKaomoji={(k) =>
+            setMessageText((prev) => (prev ? `${prev} ${k}` : k))
+          }
+        />
       </div>
 
       {/* PALETTE MATRIX DIAL MODAL */}
