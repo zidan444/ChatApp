@@ -3,7 +3,12 @@ import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { registerUser } from "../store/authSlice";
 import { Link, useNavigate } from "react-router-dom";
-import { playKeyPressSound, playDialupSound, playBeepSound } from "../utils/retroAudio";
+import {
+  playKeyPressSound,
+  playDialupSound,
+  playBeepSound,
+} from "../utils/retroAudio";
+import RetroAuthLayout from "../components/auth/RetroAuthLayout";
 
 const RegisterPage = () => {
   const dispatch = useDispatch();
@@ -32,166 +37,170 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="auth-page crt-scanlines">
-      <div className="auth-card">
-        {/* LEFT: Operator Dossier Form */}
-        <div className="auth-left">
-          <div className="auth-logo-row">
-            <div className="auth-logo-bubble">
-              <span className="text-cyan font-pixel">⚙</span>
-            </div>
-            <span className="auth-logo-text">RETRO-CHAT // REGISTER</span>
-          </div>
-
-          <h1 className="auth-title crt-glow">NEW OPERATOR DOSSIER</h1>
-          <p className="auth-subtitle">Initialize your identity on the network</p>
-
-          <form className="auth-form" onSubmit={handleSubmit}>
-            <div className="auth-field">
-              <label htmlFor="name">Operator Alias (Name)</label>
-              <div className="auth-input-wrapper">
-                <span className="auth-input-icon">🏷️</span>
-                <input
-                  id="name"
-                  type="text"
-                  name="name"
-                  placeholder="CyberAgent_07"
-                  value={form.name}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="auth-field">
-              <label htmlFor="email">Comms Address (Email)</label>
-              <div className="auth-input-wrapper">
-                <span className="auth-input-icon">✉️</span>
-                <input
-                  id="email"
-                  type="email"
-                  name="email"
-                  placeholder="operator@retro.net"
-                  value={form.email}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="auth-field">
-              <label htmlFor="password">Security Cipher (Password)</label>
-              <div className="auth-input-wrapper">
-                <span className="auth-input-icon">🔒</span>
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  placeholder="Create strong cipher"
-                  value={form.password}
-                  onChange={handleChange}
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    playBeepSound();
-                    setShowPassword(!showPassword);
-                  }}
-                  style={{
-                    position: "absolute",
-                    right: "12px",
-                    background: "none",
-                    border: "none",
-                    color: "var(--cyan)",
-                    cursor: "pointer",
-                    fontFamily: "var(--font-mono)",
-                    fontSize: "12px"
-                  }}
-                >
-                  {showPassword ? "[HIDE]" : "[SHOW]"}
-                </button>
-              </div>
-            </div>
-
-            {error && (
-              <div style={{
-                background: "rgba(255, 0, 85, 0.15)",
-                border: "1px solid var(--magenta)",
-                color: "var(--magenta)",
-                padding: "10px",
-                fontFamily: "var(--font-mono)",
-                fontSize: "12px"
-              }}>
-                ⚠ REGISTRATION FAILURE: {error}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              className="auth-primary-btn"
-              disabled={loading}
-              onClick={() => playBeepSound(1200)}
-            >
-              {loading ? "[ GENERATING KEYS... ]" : "[ REGISTER IDENTITY ➤ ]"}
-            </button>
-          </form>
-
-          <p className="auth-switch-text">
-            EXISTING OPERATOR?{" "}
-            <Link to="/login" onClick={() => playBeepSound(1000)}>
-              SIGN IN TO TERMINAL
-            </Link>
-          </p>
+    <RetroAuthLayout windowTitle="ChatApp // Register.exe" mode="register">
+      <div className="y2k-brand-row">
+        <div className="y2k-brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M4 5H20V16H9L4 20V5Z"
+              fill="#FFF0D6"
+              stroke="#29233A"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <circle cx="9" cy="10.5" r="1.4" fill="#29233A" />
+            <circle cx="12.5" cy="10.5" r="1.4" fill="#29233A" />
+            <circle cx="16" cy="10.5" r="1.4" fill="#29233A" />
+          </svg>
         </div>
-
-        {/* RIGHT: Terminal Protocol Stats */}
-        <div className="auth-right">
-          <div>
-            <div style={{
-              display: "flex",
-              justifyContent: "space-between",
-              marginBottom: "14px",
-              fontFamily: "var(--font-mono)",
-              fontSize: "12px",
-              color: "var(--cyan)"
-            }}>
-              <span>REGISTRATION PROTOCOL</span>
-              <span className="text-amber">[CLEARANCE LEVEL: 01]</span>
-            </div>
-
-            <div className="terminal-logs crt-flicker">
-              <p>{`> ENCRYPTED KEYGEN ENGINE: ONLINE`}</p>
-              <p>{`> ASSIGNING NEURAL ADAPTER...`}</p>
-              <p>{`> ALLOCATING CHAT STORAGE MEMORY...`}</p>
-              <br/>
-              <p className="text-cyan">{`[OPERATOR PRIVILEGES]`}</p>
-              <p>{`✔ P2P Instant Messaging`}</p>
-              <p>{`✔ Group Direct Calls & Audio`}</p>
-              <p>{`✔ Encrypted File Transfers`}</p>
-              <p>{`✔ Retro CRT Display Customization`}</p>
-              <br/>
-              <p className="text-green">{`> WAITING FOR REGISTRATION DATA... ▌`}</p>
-            </div>
-          </div>
-
-          <div style={{
-            marginTop: "20px",
-            padding: "12px",
-            border: "1px solid var(--panel-border)",
-            background: "rgba(0, 243, 255, 0.04)",
-            fontFamily: "var(--font-mono)",
-            fontSize: "11px",
-            color: "var(--text-muted)",
-            display: "flex",
-            justifyContent: "space-between"
-          }}>
-            <span>ENCRYPTION: SH-512</span>
-            <span className="text-cyan">NODE 0x9F</span>
-          </div>
+        <div className="y2k-brand-meta">
+          <span className="y2k-brand-name">RETRO-CHAT</span>
+          <span className="y2k-brand-tag">OS v3.84 // New Account</span>
         </div>
       </div>
-    </div>
+
+      <h1 className="y2k-heading">Create Account</h1>
+      <p className="y2k-subheading">
+        Choose your display name and join the conversation.
+      </p>
+
+      <form className="y2k-form" onSubmit={handleSubmit}>
+        <div className="y2k-field">
+          <label htmlFor="name">Display Name</label>
+          <div className="y2k-input-wrap">
+            <span className="y2k-input-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="8" r="4" stroke="#29233A" strokeWidth="2" />
+                <path
+                  d="M4 20C4 16.7 7.6 14 12 14C16.4 14 20 16.7 20 20"
+                  stroke="#29233A"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+            <input
+              id="name"
+              className="y2k-input"
+              type="text"
+              name="name"
+              placeholder="CyberAgent_07"
+              value={form.name}
+              onChange={handleChange}
+              required
+            />
+          </div>
+        </div>
+
+        <div className="y2k-field">
+          <label htmlFor="email">Email Address</label>
+          <div className="y2k-input-wrap">
+            <span className="y2k-input-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <rect
+                  x="3"
+                  y="5"
+                  width="18"
+                  height="14"
+                  rx="2"
+                  stroke="#29233A"
+                  strokeWidth="2"
+                />
+                <path
+                  d="M4 7L12 13L20 7"
+                  stroke="#29233A"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            <input
+              id="email"
+              className="y2k-input"
+              type="email"
+              name="email"
+              placeholder="operator@retro.net"
+              value={form.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
+        </div>
+
+        <div className="y2k-field">
+          <label htmlFor="password">Password</label>
+          <div className="y2k-input-wrap">
+            <span className="y2k-input-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <rect
+                  x="5"
+                  y="11"
+                  width="14"
+                  height="10"
+                  rx="2"
+                  stroke="#29233A"
+                  strokeWidth="2"
+                />
+                <path
+                  d="M8 11V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V11"
+                  stroke="#29233A"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+            <input
+              id="password"
+              className="y2k-input y2k-input-password"
+              type={showPassword ? "text" : "password"}
+              name="password"
+              placeholder="Create a strong password"
+              value={form.password}
+              onChange={handleChange}
+              required
+            />
+            <button
+              type="button"
+              className="y2k-pw-toggle"
+              onClick={() => {
+                playBeepSound();
+                setShowPassword(!showPassword);
+              }}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? "HIDE" : "SHOW"}
+            </button>
+          </div>
+        </div>
+
+        {error && (
+          <div className="y2k-error-box" role="alert">
+            REGISTRATION ALERT: {error}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          className="y2k-submit-btn"
+          disabled={loading}
+          onClick={() => playBeepSound(1200)}
+        >
+          {loading ? "Creating Account..." : "Create Account"}
+        </button>
+      </form>
+
+      <p className="y2k-switch-row">
+        Already have an account?
+        <Link
+          to="/login"
+          className="y2k-switch-link"
+          onClick={() => playBeepSound(1000)}
+        >
+          Sign in here
+        </Link>
+      </p>
+    </RetroAuthLayout>
   );
 };
 
