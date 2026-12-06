@@ -184,17 +184,12 @@ const ChatWindow = ({
                       : "Offline"}
                   </span>
                   {!isGroup && chatInfo?.primaryOther?.statusMessage && (
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 4,
-                        marginLeft: 6,
-                        opacity: 0.88,
-                      }}
-                    >
-                      • <PixelStatusIcon icon={chatInfo.primaryOther.statusIcon} size={11} />
-                      <span>{chatInfo.primaryOther.statusMessage}</span>
+                    <span className="ym-header-peer-status-msg">
+                      <span aria-hidden="true">•</span>
+                      <PixelStatusIcon icon={chatInfo.primaryOther.statusIcon} size={11} />
+                      <span className="ym-header-peer-status-text">
+                        {chatInfo.primaryOther.statusMessage}
+                      </span>
                     </span>
                   )}
                 </div>
@@ -211,7 +206,7 @@ const ChatWindow = ({
             <>
               <button
                 type="button"
-                className="ym-icon-btn"
+                className="ym-icon-btn ym-header-search-btn"
                 onClick={onToggleChatSearch}
                 title="Search conversation"
                 aria-label="Search conversation"

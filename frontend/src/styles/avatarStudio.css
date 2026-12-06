@@ -272,6 +272,19 @@
 }
 
 @media (max-width: 767px) {
+  .studio-backdrop {
+    padding: 8px;
+  }
+
+  .studio-window {
+    max-height: 94dvh;
+    border-radius: 12px;
+  }
+
+  .studio-title {
+    font-size: 20px;
+  }
+
   .studio-grid {
     grid-template-columns: 1fr;
     overflow-y: auto;
@@ -280,7 +293,7 @@
   .studio-preview-col {
     border-right: none;
     border-bottom: 2px solid var(--ym-border, #30243D);
-    padding: 14px;
+    padding: 12px;
   }
 
   .studio-controls-col {

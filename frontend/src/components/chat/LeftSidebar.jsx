@@ -229,7 +229,7 @@ const LeftSidebar = ({
               </svg>
             )}
           </button>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <svg className="ym-brand-sparkle" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path
               d="M8 0L9.8 6.2L16 8L9.8 9.8L8 16L6.2 9.8L0 8L6.2 6.2L8 0Z"
               fill="var(--ym-star-color)"
@@ -501,7 +501,7 @@ const LeftSidebar = ({
             <span className="ym-footer-name">{user?.name || "User"}</span>
             <span className="ym-footer-status">
               <PixelStatusIcon icon={user?.statusIcon} size={11} />
-              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 138 }}>
+              <span className="ym-footer-status-text">
                 {user?.statusMessage || "Online"}
               </span>
             </span>

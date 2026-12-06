@@ -57,6 +57,9 @@
 
 html, body, #root {
   height: 100%;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
   margin: 0;
   padding: 0;
   font-family: var(--font-mono);
@@ -1402,6 +1405,10 @@ html, body, #root {
   box-shadow: 4px 4px 0 rgba(11, 7, 26, 0.7);
 }
 
+.profile-body {
+  padding: 24px;
+}
+
 .profile-top-actions {
   display: flex;
   justify-content: space-between;
@@ -1428,16 +1435,40 @@ html, body, #root {
 }
 
 @media (max-width: 600px) {
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .modal-card,
+  .call-modal {
+    padding: 16px 14px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    border-radius: 12px;
+  }
+
   .profile-password-grid {
     grid-template-columns: 1fr;
   }
 
   .profile-root {
-    padding: 14px 10px;
+    padding: 12px 8px;
     align-items: flex-start;
+  }
+
+  .profile-body {
+    padding: 14px 12px;
   }
 
   .profile-hero-row {
     gap: 14px;
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+  }
+
+  .profile-display-name {
+    font-size: 26px;
+    overflow-wrap: anywhere;
   }
 }

@@ -700,7 +700,13 @@
   .y2k-auth-container {
     grid-template-columns: 1fr;
     max-width: 480px;
+    min-width: 0;
     gap: 20px;
+  }
+
+  .y2k-window {
+    min-width: 0;
+    max-width: 100%;
   }
 
   /* Compact hero scene above form on mobile/tablet */

@@ -188,7 +188,7 @@ const ProfilePage = () => {
           </div>
         </div>
 
-        <div style={{ padding: "24px" }}>
+        <div className="profile-body">
           {/* Top Control Header */}
           <div className="profile-top-actions">
             <button

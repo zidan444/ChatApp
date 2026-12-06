@@ -532,6 +532,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
+  flex: 1;
   min-width: 0;
   cursor: pointer;
 }
@@ -539,6 +540,7 @@
 .ym-footer-meta {
   display: flex;
   flex-direction: column;
+  flex: 1;
   min-width: 0;
 }
 
@@ -552,11 +554,21 @@
 }
 
 .ym-footer-status {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 5px;
   font-size: 10.5px;
   color: var(--ym-text-secondary);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ym-footer-status-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
 }
 
 .ym-status-pill-dot {
@@ -642,11 +654,31 @@
 }
 
 .ym-chat-peer-status {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 5px;
   font-size: 11px;
   color: var(--ym-text-secondary);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ym-header-peer-status-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  opacity: 0.9;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ym-header-peer-status-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ym-chat-header-actions {
@@ -881,6 +913,9 @@
   font-size: 13px;
   line-height: 1.45;
   word-break: break-word;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
   position: relative;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
@@ -914,6 +949,7 @@
 
 .ym-msg-attachment-img {
   display: block;
+  width: 100%;
   max-width: 240px;
   max-height: 200px;
   border-radius: 8px;
@@ -1102,6 +1138,8 @@
 
 .ym-composer-input {
   flex: 1;
+  min-width: 0;
+  width: 100%;
   background: transparent;
   border: none;
   outline: none;
@@ -1465,11 +1503,11 @@
   }
 
   .ym-messages-scroll {
-    padding: 12px 12px;
+    padding: 10px 10px;
   }
 
   .ym-msg-row {
-    max-width: 84%;
+    max-width: 92%;
   }
 
   .ym-contact-panel {
@@ -1494,8 +1532,16 @@
   }
 
   .ym-chat-header-actions {
-    gap: 5px;
+    gap: 4px;
     flex-shrink: 0;
+  }
+
+  .ym-header-search-btn {
+    display: none;
+  }
+
+  .ym-composer-icon-btn {
+    padding: 4px;
   }
 
   .ym-icon-btn {
@@ -1543,9 +1589,19 @@
   }
 }
 
+@media (max-width: 520px) {
+  .ym-header-peer-status-msg {
+    display: none;
+  }
+}
+
 @media (max-width: 400px) {
   .ym-chat-peer-name {
     font-size: 13px;
+  }
+
+  .ym-brand-sparkle {
+    display: none;
   }
 
   .ym-icon-btn {
@@ -1554,7 +1610,7 @@
   }
 
   .ym-brand-title {
-    font-size: 24px;
+    font-size: 22px;
   }
 
   .ym-new-chat-btn {
@@ -2448,7 +2504,9 @@
    IN-CHAT INTERACTIVE MINI-GAME CARDS
    ========================================================================== */
 .ym-game-card {
-  width: min(310px, 74vw);
+  width: min(310px, 100%);
+  max-width: 100%;
+  box-sizing: border-box;
   border-radius: 12px;
   border: 2px solid var(--ym-border);
   background: var(--ym-surface);
@@ -2501,15 +2559,15 @@
 
 .ym-ttt-grid {
   display: grid;
-  grid-template-columns: repeat(3, 52px);
+  grid-template-columns: repeat(3, minmax(42px, 52px));
   gap: 6px;
   justify-content: center;
   margin: 4px 0;
 }
 
 .ym-ttt-cell {
-  width: 52px;
-  height: 52px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
   border-radius: 8px;
   border: 2px solid var(--ym-border);
   background: var(--ym-window-bg);
@@ -2809,6 +2867,12 @@
 
   .ym-arcade-grid,
   .ym-ach-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 440px) {
+  .ym-quiz-opts {
     grid-template-columns: 1fr;
   }
 }
