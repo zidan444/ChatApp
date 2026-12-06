@@ -305,18 +305,20 @@
 
 .ym-tab-btn {
   flex: 1;
+  min-width: 0;
+  white-space: nowrap;
   background: var(--ym-tab-bg);
   border: 1.8px solid var(--ym-border);
   border-radius: 8px;
-  padding: 5px 6px;
+  padding: 5px 4px;
   font-family: "Space Mono", monospace;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   color: var(--ym-text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   cursor: pointer;
   box-shadow: var(--ym-shadow-sm);
   transition: background 0.15s ease, transform 0.1s ease;
@@ -1380,27 +1382,42 @@
 /* ==========================================================================
    15. RESPONSIVENESS (TABLET & MOBILE)
    ========================================================================== */
-.ym-mobile-info-btn {
+.ym-mobile-info-btn,
+.ym-drawer-close,
+.ym-sidebar-theme-btn,
+.ym-drawer-backdrop {
   display: none;
 }
 
-.ym-drawer-close {
-  display: none;
-}
-
-@media (max-width: 1240px) {
+@media (max-width: 1280px) {
   .ym-grid {
-    grid-template-columns: 270px 1fr 236px;
+    grid-template-columns: 268px 1fr 236px;
+  }
+
+  .ym-new-chat-wrap,
+  .ym-search-wrap,
+  .ym-tabs-row {
+    padding-left: 10px;
+    padding-right: 10px;
   }
 }
 
 @media (max-width: 1080px) {
   .ym-grid {
-    grid-template-columns: minmax(260px, 32%) 1fr;
+    grid-template-columns: minmax(260px, 33%) 1fr;
   }
 
   .ym-mobile-info-btn {
     display: inline-flex;
+  }
+
+  .ym-drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(23, 20, 43, 0.36);
+    backdrop-filter: blur(2px);
+    z-index: 55;
   }
 
   .ym-contact-panel {
@@ -1441,7 +1458,8 @@
     display: none;
   }
 
-  .ym-mobile-back-btn {
+  .ym-mobile-back-btn,
+  .ym-sidebar-theme-btn {
     display: inline-flex;
   }
 
@@ -1532,6 +1550,49 @@
   .ym-icon-btn {
     width: 27px;
     height: 27px;
+  }
+
+  .ym-brand-title {
+    font-size: 24px;
+  }
+
+  .ym-new-chat-btn {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .ym-tab-btn {
+    font-size: 10px;
+    padding: 4px 3px;
+  }
+
+  .ym-convo-item {
+    padding: 7px 8px;
+    gap: 8px;
+  }
+}
+
+@media (max-height: 680px) {
+  .ym-sidebar-titlebar {
+    padding: 5px 10px;
+  }
+
+  .ym-brand-header {
+    padding: 7px 10px 6px;
+  }
+
+  .ym-new-chat-wrap,
+  .ym-search-wrap,
+  .ym-tabs-row {
+    padding-bottom: 7px;
+  }
+
+  .ym-new-chat-btn {
+    padding: 7px 12px;
+  }
+
+  .ym-convo-item {
+    padding: 6px 9px;
   }
 }
 

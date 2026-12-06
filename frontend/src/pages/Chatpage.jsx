@@ -425,6 +425,11 @@ const ChatPage = () => {
       <div className="ym-grid">
         {/* LEFT SIDEBAR (~24%) */}
         <LeftSidebar
+          isDark={isDark}
+          onToggleTheme={() => {
+            playBeepSound(1100);
+            toggleTheme();
+          }}
           user={user}
           currentUserId={currentUserId}
           chats={chats}
@@ -517,6 +522,15 @@ const ChatPage = () => {
           getChatTitleAndUser={getChatTitleAndUser}
           getEntityId={getEntityId}
         />
+
+        {/* DRAWER BACKDROP ON TABLET / MOBILE */}
+        {showContactDrawer && (
+          <div
+            className="ym-drawer-backdrop"
+            onClick={() => setShowContactDrawer(false)}
+            aria-hidden="true"
+          />
+        )}
 
         {/* RIGHT CONTACT INFORMATION PANEL (~20%) */}
         <ContactInfoPanel
