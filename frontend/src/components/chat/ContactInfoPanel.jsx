@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { UserAvatar } from "./LeftSidebar";
 import { formatMessageDate } from "../../utils/dateFormat";
 import { PROFILE_BADGES } from "../../utils/avatarConfig";
+import { getFriendshipTier } from "../../utils/socialData";
+import PixelStatusIcon from "../social/PixelStatusIcon";
 
 const isImageAttachment = (att) => {
   if (!att?.url) return false;
@@ -25,6 +27,8 @@ const ContactInfoPanel = ({
   selectedChat,
   messages,
   onlineUsers,
+  showFriendshipScore = true,
+  onToggleFriendshipScore,
   isOpenDrawer,
   onCloseDrawer,
   onOpenGroupInfo,
@@ -68,7 +72,7 @@ const ContactInfoPanel = ({
       ? `ym-nameplate-${primaryOther.nameplate}`
       : "";
 
-  const friendshipLevel = Math.min(10, 1 + Math.floor((messages?.length || 0) / 8));
+  const friendship = getFriendshipTier(messages || []);
 
   return (
     <aside
@@ -142,8 +146,17 @@ const ContactInfoPanel = ({
 
               {!isGroup && (
                 <>
-                  <div className="ym-contact-bio">
-                    {primaryOther?.statusMessage || primaryOther?.email}
+                  <div
+                    className="ym-contact-bio"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 6,
+                    }}
+                  >
+                    <PixelStatusIcon icon={primaryOther?.statusIcon} size={14} />
+                    <span>{primaryOther?.statusMessage || primaryOther?.email}</span>
                   </div>
 
                   {/* Earned Badges */}
@@ -159,9 +172,43 @@ const ContactInfoPanel = ({
                     })}
                   </div>
 
-                  <div className="ym-friendship-pill">
-                    💜 Friendship Lv.{friendshipLevel}
-                  </div>
+                  {showFriendshipScore ? (
+                    <div className="ym-friendship-box">
+                      <div className="ym-friendship-pill">
+                        💜 Lv.{friendship.level} • {friendship.title}
+                      </div>
+                      <div className="ym-friendship-bar">
+                        <div
+                          className="ym-friendship-fill"
+                          style={{ width: `${friendship.progressPct}%` }}
+                        />
+                      </div>
+                      <div className="ym-friendship-sub">
+                        {friendship.unlockHint}
+                      </div>
+                      {onToggleFriendshipScore && (
+                        <button
+                          type="button"
+                          className="ym-section-link"
+                          style={{ marginTop: 4, fontSize: 10 }}
+                          onClick={onToggleFriendshipScore}
+                        >
+                          Hide Friendship Meter
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    onToggleFriendshipScore && (
+                      <button
+                        type="button"
+                        className="ym-section-link"
+                        style={{ marginTop: 8, fontSize: 11 }}
+                        onClick={onToggleFriendshipScore}
+                      >
+                        Show Friendship Meter
+                      </button>
+                    )
+                  )}
                 </>
               )}
 

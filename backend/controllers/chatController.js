@@ -2,7 +2,7 @@ import Chat from "../models/chat.js";
 import Message from "../models/message.js";
 
 const USER_SELECT =
-  "name email avatar avatarConfig statusMessage avatarBorder nameplate profileBackground badges lastSeen";
+  "name email avatar avatarConfig statusMessage statusIcon avatarBorder nameplate profileBackground badges showFriendshipScore gameStats lastSeen";
 
 // 1-1 chat
 export const accessChat = async (req, res) => {

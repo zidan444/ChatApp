@@ -12,6 +12,8 @@ import {
   PROFILE_BADGES,
   getDeterministicAvatarConfig,
 } from "../utils/avatarConfig";
+import { STATUS_PRESETS, PIXEL_STATUS_ICONS } from "../utils/socialData";
+import PixelStatusIcon from "../components/social/PixelStatusIcon";
 import "../styles/avatarStudio.css";
 
 const PROFILE_BG_OPTIONS = [
@@ -31,7 +33,8 @@ const ProfilePage = () => {
   const [form, setForm] = useState({
     name: "",
     email: "",
-    statusMessage: "Vibing on DreamChat",
+    statusMessage: "Available for nonsense.",
+    statusIcon: "sparkles",
     currentPassword: "",
     newPassword: "",
     avatarConfig: DEFAULT_AVATAR_CONFIG,
@@ -39,6 +42,7 @@ const ProfilePage = () => {
     nameplate: "classic",
     profileBackground: "lavender-sky",
     badges: ["early-user", "convo-starter"],
+    showFriendshipScore: true,
   });
 
   const [successMsg, setSuccessMsg] = useState("");
@@ -56,7 +60,8 @@ const ProfilePage = () => {
         ...f,
         name: user.name || "",
         email: user.email || "",
-        statusMessage: user.statusMessage || "Vibing on DreamChat",
+        statusMessage: user.statusMessage || "Available for nonsense.",
+        statusIcon: user.statusIcon || "sparkles",
         avatarConfig:
           user.avatarConfig || getDeterministicAvatarConfig(user._id || user.name),
         avatarBorder: user.avatarBorder || "classic",
@@ -66,6 +71,7 @@ const ProfilePage = () => {
           Array.isArray(user.badges) && user.badges.length > 0
             ? user.badges
             : ["early-user", "convo-starter"],
+        showFriendshipScore: user.showFriendshipScore !== false,
       }));
     }
   }, [token, user, dispatch, navigate]);
@@ -91,11 +97,13 @@ const ProfilePage = () => {
       name: form.name,
       email: form.email,
       statusMessage: form.statusMessage,
+      statusIcon: form.statusIcon,
       avatarConfig,
       avatarBorder,
       nameplate,
       profileBackground: form.profileBackground,
       badges: updatedBadges,
+      showFriendshipScore: form.showFriendshipScore,
     };
 
     const result = await dispatch(updateProfile(payload));
@@ -121,11 +129,13 @@ const ProfilePage = () => {
       name: form.name,
       email: form.email,
       statusMessage: form.statusMessage,
+      statusIcon: form.statusIcon,
       avatarConfig: form.avatarConfig,
       avatarBorder: form.avatarBorder,
       nameplate: form.nameplate,
       profileBackground: form.profileBackground,
       badges: form.badges,
+      showFriendshipScore: form.showFriendshipScore,
     };
 
     if (form.currentPassword && form.newPassword) {
@@ -251,8 +261,18 @@ const ProfilePage = () => {
                 </h2>
               </div>
 
-              <p className="profile-id-line" style={{ marginTop: "6px" }}>
-                {form.statusMessage || "Vibing on DreamChat"}
+              <p
+                className="profile-id-line"
+                style={{
+                  marginTop: "6px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  flexWrap: "wrap",
+                }}
+              >
+                <PixelStatusIcon icon={form.statusIcon} size={15} />
+                <span>{form.statusMessage || "Available for nonsense."}</span>
               </p>
 
               <p className="profile-sub-line">
@@ -341,17 +361,99 @@ const ProfilePage = () => {
             <div className="auth-field">
               <label htmlFor="statusMessage">Custom Status Message</label>
               <div className="auth-input-wrapper">
-                <span className="auth-input-icon">💬</span>
+                <span className="auth-input-icon" style={{ display: "inline-flex", alignItems: "center" }}>
+                  <PixelStatusIcon icon={form.statusIcon} size={16} />
+                </span>
                 <input
                   id="statusMessage"
                   type="text"
                   name="statusMessage"
-                  placeholder="Vibing on DreamChat..."
+                  placeholder="Available for nonsense..."
                   maxLength={120}
                   value={form.statusMessage}
                   onChange={handleChange}
                 />
               </div>
+
+              {/* Quick Funny Status Presets */}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "8px" }}>
+                {STATUS_PRESETS.map((preset) => (
+                  <button
+                    key={preset.text}
+                    type="button"
+                    className={`btn-secondary ${
+                      form.statusMessage === preset.text ? "btn-primary" : ""
+                    }`}
+                    style={{
+                      padding: "4px 9px",
+                      fontSize: "10.5px",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "5px",
+                    }}
+                    onClick={() => {
+                      playBeepSound(980);
+                      setForm((f) => ({
+                        ...f,
+                        statusMessage: preset.text,
+                        statusIcon: preset.icon,
+                      }));
+                    }}
+                  >
+                    <PixelStatusIcon icon={preset.icon} size={12} />
+                    <span>{preset.text}</span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Pixel Status Icon Selector */}
+              <div style={{ marginTop: "10px" }}>
+                <span style={{ fontSize: "11px", fontWeight: 700, display: "block", marginBottom: "6px" }}>
+                  Pixel Status Icon
+                </span>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                  {PIXEL_STATUS_ICONS.map((ic) => (
+                    <button
+                      key={ic.id}
+                      type="button"
+                      title={ic.label}
+                      className={`btn-secondary ${
+                        form.statusIcon === ic.id ? "btn-primary" : ""
+                      }`}
+                      style={{
+                        padding: "5px 9px",
+                        fontSize: "10.5px",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "5px",
+                      }}
+                      onClick={() => {
+                        playBeepSound(1050);
+                        setForm((f) => ({ ...f, statusIcon: ic.id }));
+                      }}
+                    >
+                      <PixelStatusIcon icon={ic.id} size={14} />
+                      <span>{ic.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="auth-field">
+              <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={form.showFriendshipScore}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      showFriendshipScore: e.target.checked,
+                    }))
+                  }
+                />
+                <span>Show optional Friendship Levels &amp; progress bars in chats</span>
+              </label>
             </div>
 
             <div className="auth-field">

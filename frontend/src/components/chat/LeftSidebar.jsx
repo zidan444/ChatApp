@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { formatMessageTime } from "../../utils/dateFormat";
 import PixelAvatar from "../avatar/PixelAvatar";
+import PixelStatusIcon from "../social/PixelStatusIcon";
 import "../../styles/avatarStudio.css";
 
 const PixelHeartLogo = () => (
@@ -108,6 +109,11 @@ const LeftSidebar = ({
   onAccessUserChat,
   onOpenNewChat,
   onOpenProfile,
+  onOpenLeaderboard,
+  onOpenDailyQuestion,
+  dailyQuestionText,
+  showFriendshipScore,
+  onToggleFriendshipScore,
   onLogout,
   getChatTitleAndUser,
   getEntityId,
@@ -184,7 +190,16 @@ const LeftSidebar = ({
             </span>
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <button
+            type="button"
+            className="ym-icon-btn"
+            onClick={onOpenLeaderboard}
+            aria-label="DreamArcade Leaderboard"
+            title="DreamArcade Leaderboard"
+          >
+            🏆
+          </button>
           <button
             type="button"
             className="ym-icon-btn ym-sidebar-theme-btn"
@@ -237,6 +252,21 @@ const LeftSidebar = ({
             <path d="M12 8V16M8 12H16" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
           </svg>
           <span>New Chat</span>
+        </button>
+      </div>
+
+      {/* Compact Daily Question Conversation Starter Strip */}
+      <div className="ym-dq-strip-wrap">
+        <button
+          type="button"
+          className="ym-dq-strip"
+          onClick={onOpenDailyQuestion}
+          title="Answer today's Daily Question or share in chat"
+        >
+          <span className="ym-dq-badge">DAILY Q</span>
+          <span className="ym-dq-snippet">
+            {dailyQuestionText || "Answer today's icebreaker..."}
+          </span>
         </button>
       </div>
 
@@ -470,8 +500,10 @@ const LeftSidebar = ({
           <div className="ym-footer-meta">
             <span className="ym-footer-name">{user?.name || "User"}</span>
             <span className="ym-footer-status">
-              <span className="ym-status-pill-dot" />
-              Online
+              <PixelStatusIcon icon={user?.statusIcon} size={11} />
+              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 138 }}>
+                {user?.statusMessage || "Online"}
+              </span>
             </span>
           </div>
         </div>
@@ -510,6 +542,20 @@ const LeftSidebar = ({
               <span>Sound Effects</span>
               <span style={{ fontWeight: 700 }}>
                 {sfxEnabled ? "ON" : "OFF"}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={onToggleFriendshipScore}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <span>Friendship Levels</span>
+              <span style={{ fontWeight: 700 }}>
+                {showFriendshipScore ? "ON" : "OFF"}
               </span>
             </button>
             <button

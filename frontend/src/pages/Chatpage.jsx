@@ -1,11 +1,12 @@
 // src/pages/Chatpage.jsx
 import React, { useEffect, useState, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import axios from "axios";
 import io from "socket.io-client";
-import { SOCKET_URL } from "../config";
+import { SOCKET_URL, API_BASE_URL } from "../config";
 import { useNavigate } from "react-router-dom";
 
-import { logout } from "../store/authSlice";
+import { logout, updateProfile } from "../store/authSlice";
 import {
   fetchChats,
   setSelectedChat,
@@ -19,7 +20,12 @@ import {
   renameGroup,
   updateChatTheme,
   applyChatThemeUpdate,
+  createGameSession,
+  applyGameUpdate,
 } from "../store/chatSlice";
+import MiniGamesLauncherModal from "../components/games/MiniGamesLauncherModal";
+import LeaderboardModal from "../components/games/LeaderboardModal";
+import DailyQuestionModal from "../components/social/DailyQuestionModal";
 import { searchUsers, clearUserSearch, fetchAllUsers } from "../store/userSlice";
 import {
   playKeyPressSound,
@@ -77,6 +83,23 @@ const ChatPage = () => {
 
   // Mobile/Tablet Contact Drawer
   const [showContactDrawer, setShowContactDrawer] = useState(false);
+
+  // Mini-Games, Leaderboard, Daily Question & Optional Friendship Score
+  const [showGamesLauncher, setShowGamesLauncher] = useState(false);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [showDailyQuestion, setShowDailyQuestion] = useState(false);
+  const [dailyQuestionText, setDailyQuestionText] = useState("");
+  const [showFriendshipScore, setShowFriendshipScore] = useState(() => {
+    if (user && typeof user.showFriendshipScore === "boolean") {
+      return user.showFriendshipScore;
+    }
+    try {
+      const saved = localStorage.getItem("dreamchat_friendship");
+      return saved === null ? true : saved === "true";
+    } catch {
+      return true;
+    }
+  });
 
   // Sound Effects Setting (persisted)
   const [sfxEnabled, setSfxEnabled] = useState(() => {
@@ -153,13 +176,29 @@ const ChatPage = () => {
     }
   }, [messages]);
 
-  // Initial chats & registered users load
+  // Initial chats, users, & daily question load
   useEffect(() => {
     if (token) {
       dispatch(fetchChats());
       dispatch(fetchAllUsers());
+      axios
+        .get(`${API_BASE_URL}/api/daily-question`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        .then((res) => {
+          if (res.data?.questionText) {
+            setDailyQuestionText(res.data.questionText);
+          }
+        })
+        .catch(() => {});
     }
   }, [token, dispatch]);
+
+  useEffect(() => {
+    if (user && typeof user.showFriendshipScore === "boolean") {
+      setShowFriendshipScore(user.showFriendshipScore);
+    }
+  }, [user]);
 
   // Socket setup
   useEffect(() => {
@@ -198,6 +237,10 @@ const ChatPage = () => {
       dispatch(applyChatThemeUpdate(updatedChat));
     });
 
+    socket.on("gameUpdated", (updatedGame) => {
+      dispatch(applyGameUpdate(updatedGame));
+    });
+
     return () => {
       if (socket) socket.disconnect();
     };
@@ -211,6 +254,43 @@ const ChatPage = () => {
     setChatSearchKeyword("");
     if (socket) {
       socket.emit("joinChat", chat._id);
+    }
+  };
+
+  const handleStartGame = async (gameType, options = {}) => {
+    if (!selectedChat) return;
+    playBeepSound(1150);
+    const res = await dispatch(
+      createGameSession({ chatId: selectedChat._id, gameType, options })
+    );
+    if (createGameSession.rejected.match(res)) {
+      setGlobalError(res.payload || "Could not launch game right now");
+    }
+  };
+
+  const handleShareDailyAnswer = async ({ questionText, answerText, dateKey }) => {
+    if (!selectedChat) return;
+    playSendSound();
+    await dispatch(
+      sendMessage({
+        chatId: selectedChat._id,
+        content: `Daily Question: ${questionText} — "${answerText}"`,
+        messageType: "daily-question",
+        meta: { questionText, answerText, dateKey },
+      })
+    );
+  };
+
+  const handleToggleFriendshipScore = () => {
+    const next = !showFriendshipScore;
+    setShowFriendshipScore(next);
+    try {
+      localStorage.setItem("dreamchat_friendship", String(next));
+    } catch {
+      // ignore
+    }
+    if (user) {
+      dispatch(updateProfile({ showFriendshipScore: next }));
     }
   };
 
@@ -558,6 +638,17 @@ const ChatPage = () => {
             playBeepSound(900);
             navigate("/profile");
           }}
+          onOpenLeaderboard={() => {
+            playBeepSound(1100);
+            setShowLeaderboard(true);
+          }}
+          onOpenDailyQuestion={() => {
+            playBeepSound(1050);
+            setShowDailyQuestion(true);
+          }}
+          dailyQuestionText={dailyQuestionText}
+          showFriendshipScore={showFriendshipScore}
+          onToggleFriendshipScore={handleToggleFriendshipScore}
           onLogout={() => {
             playBeepSound(500);
             dispatch(logout());
@@ -629,6 +720,15 @@ const ChatPage = () => {
             playBeepSound(1100);
             dispatch(updateChatTheme({ chatId: selectedChat._id, chatTheme: themeId }));
           }}
+          onOpenGamesLauncher={() => {
+            playBeepSound(1120);
+            setShowGamesLauncher(true);
+          }}
+          onStartGame={handleStartGame}
+          onOpenLeaderboard={() => {
+            playBeepSound(1100);
+            setShowLeaderboard(true);
+          }}
           getChatTitleAndUser={getChatTitleAndUser}
           getEntityId={getEntityId}
         />
@@ -647,6 +747,8 @@ const ChatPage = () => {
           selectedChat={selectedChat}
           messages={messages}
           onlineUsers={onlineUsers}
+          showFriendshipScore={showFriendshipScore}
+          onToggleFriendshipScore={handleToggleFriendshipScore}
           isOpenDrawer={showContactDrawer}
           onCloseDrawer={() => setShowContactDrawer(false)}
           onOpenGroupInfo={() => setShowGroupInfo(true)}
@@ -1009,6 +1111,28 @@ const ChatPage = () => {
           </div>
         </div>
       )}
+      {/* DREAMARCADE MINI-GAMES LAUNCHER, LEADERBOARD & DAILY QUESTION MODALS */}
+      <MiniGamesLauncherModal
+        isOpen={showGamesLauncher}
+        onClose={() => setShowGamesLauncher(false)}
+        onStartGame={handleStartGame}
+        onOpenLeaderboard={() => setShowLeaderboard(true)}
+      />
+
+      <LeaderboardModal
+        isOpen={showLeaderboard}
+        onClose={() => setShowLeaderboard(false)}
+        token={token}
+        currentUser={user}
+      />
+
+      <DailyQuestionModal
+        isOpen={showDailyQuestion}
+        onClose={() => setShowDailyQuestion(false)}
+        token={token}
+        selectedChat={selectedChat}
+        onShareAnswerToChat={handleShareDailyAnswer}
+      />
     </div>
   );
 };

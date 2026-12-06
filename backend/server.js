@@ -10,6 +10,8 @@ import authRoutes from "./routes/auth.js";
 import userRoutes from "./routes/users.js";
 import chatRoutes from "./routes/chats.js";
 import messageRoutes from "./routes/messages.js";
+import gameRoutes from "./routes/games.js";
+import dailyQuestionRoutes from "./routes/dailyQuestion.js";
 import User from "./models/user.js";
 
 dotenv.config();
@@ -55,6 +57,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/chats", chatRoutes);
 app.use("/api/messages", messageRoutes);
+app.use("/api/games", gameRoutes);
+app.use("/api/daily-question", dailyQuestionRoutes);
 
 app.get("/", (req, res) => {
   res.json({ ok: true, service: "ChatApp API", time: new Date().toISOString() });

@@ -4,6 +4,8 @@ import { formatMessageTime, formatMessageDate } from "../../utils/dateFormat";
 import ChatSkyDecorations from "./ChatSkyDecorations";
 import ChatThemeBackdrop from "./ChatThemeBackdrop";
 import { CHAT_THEMES } from "../../utils/chatThemes";
+import InChatGameCard from "../games/InChatGameCard";
+import PixelStatusIcon from "../social/PixelStatusIcon";
 
 const QUICK_EMOJIS = ["😊", "👍", "✨", "❤️", "🔥", "🎉", "🎧", "💻", "🌙", "☕", "😎", "🚀"];
 const REACTION_EMOJIS = ["👍", "❤️", "😂", "✨", "🔥"];
@@ -45,6 +47,9 @@ const ChatWindow = ({
   onAddReaction,
   messagesEndRef,
   onSelectChatTheme,
+  onOpenGamesLauncher,
+  onStartGame,
+  onOpenLeaderboard,
   getChatTitleAndUser,
   getEntityId,
 }) => {
@@ -178,6 +183,20 @@ const ChatWindow = ({
                       ? "Online"
                       : "Offline"}
                   </span>
+                  {!isGroup && chatInfo?.primaryOther?.statusMessage && (
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4,
+                        marginLeft: 6,
+                        opacity: 0.88,
+                      }}
+                    >
+                      • <PixelStatusIcon icon={chatInfo.primaryOther.statusIcon} size={11} />
+                      <span>{chatInfo.primaryOther.statusMessage}</span>
+                    </span>
+                  )}
                 </div>
               </div>
             </>
@@ -201,6 +220,16 @@ const ChatWindow = ({
                   <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2.2" />
                   <path d="M20 20L16.2 16.2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
                 </svg>
+              </button>
+
+              <button
+                type="button"
+                className="ym-icon-btn"
+                onClick={onOpenGamesLauncher}
+                title="Play Mini-Games in Chat"
+                aria-label="Play Mini-Games"
+              >
+                🎮
               </button>
 
               <button
@@ -279,6 +308,15 @@ const ChatWindow = ({
                       }}
                     >
                       Chat Theme
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMoreMenu(false);
+                        onOpenLeaderboard();
+                      }}
+                    >
+                      Arcade Leaderboard
                     </button>
                     <button
                       type="button"
@@ -460,8 +498,22 @@ const ChatWindow = ({
                               )
                             )}
 
-                          {msg.content && (
-                            <span className="ym-bubble-content">{msg.content}</span>
+                          {msg.messageType === "game" && msg.gameSession ? (
+                            <InChatGameCard
+                              session={msg.gameSession}
+                              currentUserId={currentUserId}
+                              onQuickRematch={(gType) => onStartGame(gType, {})}
+                            />
+                          ) : msg.messageType === "daily-question" && msg.meta ? (
+                            <div className="ym-dq-shared-card">
+                              <div className="ym-dq-shared-tag">✨ DAILY QUESTION</div>
+                              <div className="ym-dq-shared-q">{msg.meta.questionText}</div>
+                              <div className="ym-dq-shared-a">&ldquo;{msg.meta.answerText}&rdquo;</div>
+                            </div>
+                          ) : (
+                            msg.content && (
+                              <span className="ym-bubble-content">{msg.content}</span>
+                            )
                           )}
 
                           <span className="ym-bubble-meta">
@@ -577,6 +629,16 @@ const ChatWindow = ({
                     <circle cx="15" cy="10" r="1.2" fill="currentColor" />
                     <path d="M8.5 14.5C9.5 16.2 14.5 16.2 15.5 14.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                   </svg>
+                </button>
+
+                <button
+                  type="button"
+                  className="ym-composer-icon-btn"
+                  onClick={onOpenGamesLauncher}
+                  title="Send a Mini-Game"
+                  aria-label="Send a Mini-Game"
+                >
+                  <span style={{ fontSize: 15, lineHeight: 1 }}>🎮</span>
                 </button>
 
                 <button

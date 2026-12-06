@@ -64,13 +64,16 @@ export const fetchMessages = createAsyncThunk(
 
 export const sendMessage = createAsyncThunk(
   "chat/sendMessage",
-  async ({ chatId, content, attachments }, { getState, rejectWithValue }) => {
+  async (
+    { chatId, content, attachments, messageType, meta },
+    { getState, rejectWithValue }
+  ) => {
     const token = getState().auth.token;
     if (!token) return rejectWithValue("Not authenticated");
     try {
       const { data } = await axios.post(
         `${API_BASE_URL}/api/messages`,
-        { chatId, content, attachments },
+        { chatId, content, attachments, messageType, meta },
         getAuthConfig(token)
       );
       return data;
@@ -230,6 +233,46 @@ export const updateChatTheme = createAsyncThunk(
   }
 );
 
+export const createGameSession = createAsyncThunk(
+  "chat/createGameSession",
+  async ({ chatId, gameType, options }, { getState, rejectWithValue }) => {
+    const token = getState().auth.token;
+    if (!token) return rejectWithValue("Not authenticated");
+    try {
+      const { data } = await axios.post(
+        `${API_BASE_URL}/api/games`,
+        { chatId, gameType, options },
+        getAuthConfig(token)
+      );
+      return data;
+    } catch (err) {
+      return rejectWithValue(
+        err?.response?.data?.message || "Failed to start game"
+      );
+    }
+  }
+);
+
+export const submitGameAction = createAsyncThunk(
+  "chat/submitGameAction",
+  async ({ gameId, action, payload }, { getState, rejectWithValue }) => {
+    const token = getState().auth.token;
+    if (!token) return rejectWithValue("Not authenticated");
+    try {
+      const { data } = await axios.post(
+        `${API_BASE_URL}/api/games/${gameId}/action`,
+        { action, payload },
+        getAuthConfig(token)
+      );
+      return data;
+    } catch (err) {
+      return rejectWithValue(
+        err?.response?.data?.message || "Invalid game action"
+      );
+    }
+  }
+);
+
 const chatSlice = createSlice({
   name: "chat",
   initialState: {
@@ -295,6 +338,16 @@ const chatSlice = createSlice({
       if (state.selectedChat?._id === updated._id) {
         state.selectedChat = { ...state.selectedChat, chatTheme: updated.chatTheme };
       }
+    },
+    applyGameUpdate(state, action) {
+      const updatedGame = action.payload;
+      if (!updatedGame?._id) return;
+      state.messages = state.messages.map((m) =>
+        m.gameSession &&
+        (m.gameSession._id === updatedGame._id || m.gameSession === updatedGame._id)
+          ? { ...m, gameSession: updatedGame }
+          : m
+      );
     },
   },
   extraReducers: (builder) => {
@@ -456,9 +509,39 @@ const chatSlice = createSlice({
         if (state.selectedChat && state.selectedChat._id === updatedChat._id) {
           state.selectedChat = updatedChat;
         }
+      })
+      .addCase(createGameSession.fulfilled, (state, action) => {
+        const msg = action.payload;
+        if (!msg?._id) return;
+        const msgChatId = msg?.chat?._id || msg?.chat;
+        if (state.selectedChat && msgChatId === state.selectedChat._id) {
+          const exists = state.messages.some((m) => m._id === msg._id);
+          if (!exists) state.messages.push(msg);
+        }
+        const idx = state.chats.findIndex((c) => c._id === msgChatId);
+        if (idx !== -1) {
+          const [updatedChat] = state.chats.splice(idx, 1);
+          updatedChat.latestMessage = msg;
+          state.chats.unshift(updatedChat);
+        }
+      })
+      .addCase(submitGameAction.fulfilled, (state, action) => {
+        const updatedGame = action.payload;
+        if (!updatedGame?._id) return;
+        state.messages = state.messages.map((m) =>
+          m.gameSession &&
+          (m.gameSession._id === updatedGame._id || m.gameSession === updatedGame._id)
+            ? { ...m, gameSession: updatedGame }
+            : m
+        );
       });
   },
 });
 
-export const { setSelectedChat, addIncomingMessage, applyChatThemeUpdate } = chatSlice.actions;
+export const {
+  setSelectedChat,
+  addIncomingMessage,
+  applyChatThemeUpdate,
+  applyGameUpdate,
+} = chatSlice.actions;
 export default chatSlice.reducer;

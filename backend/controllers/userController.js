@@ -9,7 +9,7 @@ export const getUsers = async (req, res) => {
       name: { $regex: q, $options: 'i' },
       _id: { $ne: req.user._id },
     }).select(
-      'name email avatar avatarConfig statusMessage avatarBorder nameplate profileBackground badges lastSeen'
+      'name email avatar avatarConfig statusMessage statusIcon avatarBorder nameplate profileBackground badges showFriendshipScore gameStats lastSeen'
     );
 
     res.json(users);
@@ -51,10 +51,12 @@ export const updateMe = async (req, res) => {
       newPassword,
       avatarConfig,
       statusMessage,
+      statusIcon,
       avatarBorder,
       nameplate,
       profileBackground,
       badges,
+      showFriendshipScore,
     } = req.body;
 
     const user = await User.findById(req.user._id).select('+password');
@@ -70,6 +72,12 @@ export const updateMe = async (req, res) => {
     }
     if (typeof statusMessage === 'string') {
       user.statusMessage = statusMessage.slice(0, 120);
+    }
+    if (typeof statusIcon === 'string') {
+      user.statusIcon = statusIcon;
+    }
+    if (typeof showFriendshipScore === 'boolean') {
+      user.showFriendshipScore = showFriendshipScore;
     }
     if (typeof avatarBorder === 'string') {
       user.avatarBorder = avatarBorder;
