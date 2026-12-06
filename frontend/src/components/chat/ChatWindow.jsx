@@ -1,7 +1,6 @@
 import React, { useRef, useState, useEffect } from "react";
 import { UserAvatar } from "./LeftSidebar";
 import { formatMessageTime, formatMessageDate } from "../../utils/dateFormat";
-import chatCloudHero from "../../assets/register-hero.jpg";
 
 const QUICK_EMOJIS = ["😊", "👍", "✨", "❤️", "🔥", "🎉", "🎧", "💻", "🌙", "☕", "😎", "🚀"];
 const REACTION_EMOJIS = ["👍", "❤️", "😂", "✨", "🔥"];
@@ -336,7 +335,7 @@ const ChatWindow = ({
 
       {/* Main Chat Canvas with Subtle Grid + Stars + Statue Backdrop */}
       <div className="ym-canvas-wrap">
-        {/* Subtle Left-Side Pixel Sparkles */}
+        {/* Subtle Pixel Sparkles */}
         <div className="ym-canvas-stars" aria-hidden="true">
           <svg className="ym-star-svg" style={{ top: "14%", left: "6%" }} width="14" height="14" viewBox="0 0 16 16">
             <path d="M8 0L9.6 6.4L16 8L9.6 9.6L8 16L6.4 9.6L0 8L6.4 6.4L8 0Z" fill="var(--ym-star-color)" />
@@ -344,15 +343,6 @@ const ChatWindow = ({
           <svg className="ym-star-svg" style={{ bottom: "14%", left: "14%" }} width="11" height="11" viewBox="0 0 16 16">
             <path d="M8 0L9.6 6.4L16 8L9.6 9.6L8 16L6.4 9.6L0 8L6.4 6.4L8 0Z" fill="var(--ym-accent-pink)" />
           </svg>
-        </div>
-
-        {/* High-Res Y2K Pastel Cloud & CRT Chat Artwork */}
-        <div className="ym-mascot-backdrop" aria-hidden="true">
-          <img
-            src={chatCloudHero}
-            alt="Retro pastel Y2K computer on a cloud with heart chat bubble"
-            className="ym-mascot-img"
-          />
         </div>
 
         {selectedChat ? (
