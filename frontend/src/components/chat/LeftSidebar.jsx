@@ -132,13 +132,31 @@ const LeftSidebar = ({
 
   const totalAllCount = chats.length + otherRegisteredUsers.length;
 
+  const onlineOthersCount = onlineUsers.filter((id) => id !== currentUserId).length;
+
   return (
     <aside className="ym-panel ym-sidebar" aria-label="Conversations">
+      {/* Y2K Desktop Window Titlebar */}
+      <div className="ym-sidebar-titlebar">
+        <span className="ym-contact-title">Buddy_List.exe</span>
+        <div className="ym-win-btns" aria-hidden="true">
+          <span className="ym-win-ctrl">_</span>
+          <span className="ym-win-ctrl">□</span>
+          <span className="ym-win-ctrl">×</span>
+        </div>
+      </div>
+
       {/* Brand Header */}
       <div className="ym-brand-header">
         <div className="ym-brand-left">
           <PixelHeartLogo />
-          <span className="ym-brand-title">DreamChat</span>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <span className="ym-brand-title">DreamChat</span>
+            <span className="ym-brand-sub">
+              <span className="ym-status-pill-dot" />
+              {onlineOthersCount} online now
+            </span>
+          </div>
         </div>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path
@@ -316,7 +334,7 @@ const LeftSidebar = ({
             {filterTab === "all" && otherRegisteredUsers.length > 0 && (
               <>
                 <div className="ym-convo-divider">
-                  ALL USERS ({otherRegisteredUsers.length})
+                  <span>ALL_USERS • {otherRegisteredUsers.length}</span>
                 </div>
                 {otherRegisteredUsers.map((u, idx) => {
                   const uid = getEntityId(u);

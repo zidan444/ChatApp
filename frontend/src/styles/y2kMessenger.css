@@ -147,16 +147,42 @@
    ========================================================================== */
 .ym-sidebar {
   background-color: #E6D5FF;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(213, 201, 250, 0.1) 100%);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(213, 201, 250, 0.12) 100%);
+  background-size: 22px 22px, 22px 22px, 100% 100%;
 }
 
 .ym-dark .ym-sidebar {
   background-color: #211B39;
-  background-image: linear-gradient(180deg, rgba(64, 48, 94, 0.28) 0%, rgba(23, 20, 43, 0.15) 100%);
+  background-image:
+    linear-gradient(to right, rgba(185, 160, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(185, 160, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(64, 48, 94, 0.28) 0%, rgba(23, 20, 43, 0.15) 100%);
+}
+
+.ym-sidebar-titlebar {
+  padding: 7px 12px;
+  background-color: #F5C5E2;
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0%, rgba(213, 201, 250, 0.25) 100%);
+  border-bottom: 2px solid var(--ym-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  transition:
+    background-color 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ym-dark .ym-sidebar-titlebar {
+  background-color: #39254F;
+  background-image: linear-gradient(90deg, rgba(185, 111, 207, 0.14) 0%, rgba(129, 159, 239, 0.12) 100%);
 }
 
 .ym-brand-header {
-  padding: 14px 14px 10px;
+  padding: 10px 12px 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -172,11 +198,21 @@
 
 .ym-brand-title {
   font-family: "VT323", monospace;
-  font-size: 30px;
+  font-size: 27px;
   font-weight: 700;
-  line-height: 1;
+  line-height: 0.95;
   color: var(--ym-text);
   letter-spacing: 0.02em;
+}
+
+.ym-brand-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ym-text-secondary);
+  margin-top: 2px;
 }
 
 .ym-new-chat-wrap {
@@ -239,6 +275,7 @@
   background: var(--ym-input-bg);
   border: 2px solid var(--ym-border);
   border-radius: 10px;
+  box-shadow: var(--ym-shadow-sm);
   padding: 8px 10px 8px 34px;
   font-family: "Space Mono", monospace;
   font-size: 12px;
@@ -310,17 +347,28 @@
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .ym-convo-divider {
-  padding: 8px 6px 4px;
+  padding: 6px 2px 3px;
+  margin-top: 3px;
+  border-top: 1.5px dashed var(--ym-subtle-border);
+  display: flex;
+  align-items: center;
+}
+
+.ym-convo-divider span {
+  display: inline-block;
+  padding: 3px 8px;
+  background: var(--ym-pill-bg);
+  border: 1.5px solid var(--ym-border);
+  border-radius: 6px;
+  box-shadow: 1.5px 1.5px 0 var(--ym-shadow-color);
   font-family: "Press Start 2P", monospace;
-  font-size: 8.5px;
-  color: var(--ym-text-secondary);
-  letter-spacing: 0.04em;
-  border-top: 1px dashed var(--ym-subtle-border);
-  margin-top: 4px;
+  font-size: 7.5px;
+  color: var(--ym-text);
+  letter-spacing: 0.03em;
 }
 
 .ym-convo-item {
@@ -329,20 +377,37 @@
   gap: 10px;
   padding: 8px 10px;
   border-radius: 10px;
-  border: 1.8px solid transparent;
+  background: rgba(255, 250, 246, 0.72);
+  border: 1.8px solid var(--ym-subtle-border);
+  box-shadow: 1.5px 1.5px 0 rgba(48, 36, 61, 0.12);
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
+}
+
+.ym-dark .ym-convo-item {
+  background: rgba(43, 34, 70, 0.75);
+  box-shadow: 1.5px 1.5px 0 rgba(10, 7, 22, 0.35);
 }
 
 .ym-convo-item:hover {
   background: var(--ym-surface-hover);
-  border-color: var(--ym-subtle-border);
+  border-color: var(--ym-border);
+  box-shadow: var(--ym-shadow-sm);
+  transform: translate(-1px, -1px);
 }
 
 .ym-convo-item.active {
-  background: var(--ym-active-row);
+  background: linear-gradient(90deg, #E2D5FF 0%, #F8D1E4 100%);
   border-color: var(--ym-border);
-  box-shadow: var(--ym-shadow-sm);
+  box-shadow: var(--ym-shadow-md);
+}
+
+.ym-dark .ym-convo-item.active {
+  background: linear-gradient(90deg, #45335F 0%, #57346D 100%);
 }
 
 .ym-avatar-wrap {
@@ -441,18 +506,23 @@
 
 /* Bottom Profile Bar */
 .ym-sidebar-footer {
-  padding: 10px 12px;
+  padding: 9px 12px;
   border-top: 2px solid var(--ym-border);
-  background: rgba(255, 255, 255, 0.25);
+  background-color: #F5C5E2;
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.24) 0%, rgba(213, 201, 250, 0.24) 100%);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex-shrink: 0;
+  transition:
+    background-color 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.38s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .ym-dark .ym-sidebar-footer {
-  background: rgba(23, 20, 43, 0.35);
+  background-color: #39254F;
+  background-image: linear-gradient(90deg, rgba(185, 111, 207, 0.14) 0%, rgba(129, 159, 239, 0.12) 100%);
 }
 
 .ym-footer-user {
