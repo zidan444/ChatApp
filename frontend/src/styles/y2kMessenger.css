@@ -1496,3 +1496,261 @@
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   MINIMAL LIVING SKY DECORATIONS (DAYTIME & NIGHTTIME)
+   ========================================================================== */
+.ym-sky-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.ym-sky-group {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ym-sky-group.is-visible {
+  opacity: 1;
+}
+
+.ym-sky-group.is-hidden {
+  opacity: 0;
+}
+
+.ym-sky-item {
+  position: absolute;
+  will-change: transform, opacity;
+}
+
+/* Daytime: Small Pulsing Sun (Top-Right Corner) */
+.ym-day-sun {
+  top: 16px;
+  right: 20px;
+  animation: ymSunPulse 5.5s ease-in-out infinite;
+}
+
+@keyframes ymSunPulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 6px rgba(249, 213, 140, 0.55));
+  }
+  50% {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 12px rgba(249, 213, 140, 0.85));
+  }
+}
+
+/* Daytime: Slow Drifting Clouds (Corners/Edges) */
+.ym-day-cloud-1 {
+  top: 22px;
+  left: 18px;
+  opacity: 0.86;
+  animation: ymCloudDrift 26s ease-in-out infinite alternate;
+}
+
+.ym-day-cloud-2 {
+  bottom: 22px;
+  right: 24px;
+  opacity: 0.8;
+  animation: ymCloudDrift 32s ease-in-out 4s infinite alternate-reverse;
+}
+
+@keyframes ymCloudDrift {
+  0% { transform: translateX(0px) translateY(0px); }
+  100% { transform: translateX(26px) translateY(-3px); }
+}
+
+/* Daytime: Seamless Looping Tiny Birds along Upper Edge */
+.ym-day-bird {
+  left: -40px;
+  opacity: 0.72;
+}
+
+.ym-day-bird-1 {
+  top: 52px;
+  animation: ymBirdFly 28s linear infinite;
+}
+
+.ym-day-bird-2 {
+  top: 38px;
+  animation: ymBirdFly 34s linear 11s infinite;
+}
+
+.ym-day-bird-3 {
+  top: 64px;
+  animation: ymBirdFly 31s linear 19s infinite;
+}
+
+@keyframes ymBirdFly {
+  0% {
+    transform: translateX(0) translateY(0px);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.75;
+  }
+  50% {
+    transform: translateX(52vw) translateY(-8px);
+    opacity: 0.75;
+  }
+  92% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(105vw) translateY(2px);
+    opacity: 0;
+  }
+}
+
+/* Daytime: Staggered Occasional Sparkles (Edges/Corners) */
+.ym-sparkle-a {
+  bottom: 28px;
+  left: 24px;
+  animation: ymTwinkleRare 6.5s ease-in-out 0.5s infinite;
+}
+
+.ym-sparkle-b {
+  top: 86px;
+  right: 54px;
+  animation: ymTwinkleRare 7.5s ease-in-out 3.2s infinite;
+}
+
+.ym-sparkle-c {
+  bottom: 72px;
+  right: 22px;
+  animation: ymTwinkleRare 8.2s ease-in-out 5.1s infinite;
+}
+
+@keyframes ymTwinkleRare {
+  0%, 70%, 100% { opacity: 0.35; transform: scale(0.88); }
+  85% { opacity: 0.95; transform: scale(1.12); }
+}
+
+/* Nighttime: Stationary Crescent Moon (Top-Right Corner) */
+.ym-night-moon {
+  top: 16px;
+  right: 22px;
+  filter: drop-shadow(0 0 8px rgba(185, 160, 255, 0.45));
+}
+
+/* Nighttime: Staggered Gentle Twinkling Stars (Edges & Corners) */
+.ym-night-star-1 {
+  top: 22px;
+  left: 22px;
+  animation: ymStarTwinkle 4.8s ease-in-out 0s infinite;
+}
+
+.ym-night-star-2 {
+  top: 72px;
+  right: 68px;
+  animation: ymStarTwinkle 5.6s ease-in-out 1.4s infinite;
+}
+
+.ym-night-star-3 {
+  bottom: 26px;
+  left: 28px;
+  animation: ymStarTwinkle 6.2s ease-in-out 2.8s infinite;
+}
+
+.ym-night-star-4 {
+  bottom: 24px;
+  right: 26px;
+  animation: ymStarTwinkle 5.2s ease-in-out 0.9s infinite;
+}
+
+.ym-night-star-5 {
+  top: 48%;
+  left: 14px;
+  animation: ymStarTwinkle 6.8s ease-in-out 3.7s infinite;
+}
+
+@keyframes ymStarTwinkle {
+  0%, 100% { opacity: 0.38; transform: scale(0.9); }
+  50% { opacity: 0.92; transform: scale(1.08); }
+}
+
+/* Nighttime: Occasional Shooting Star */
+.ym-shooting-star {
+  top: 28px;
+  left: -64px;
+  opacity: 0;
+  animation: ymShootingStar 14s ease-in 2s infinite;
+}
+
+@keyframes ymShootingStar {
+  0%, 78% {
+    transform: translate(0, 0) rotate(14deg);
+    opacity: 0;
+  }
+  81% {
+    opacity: 0.9;
+  }
+  91% {
+    transform: translate(420px, 110px) rotate(14deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(420px, 110px) rotate(14deg);
+    opacity: 0;
+  }
+}
+
+/* Nighttime: Very Slow Glowing Particles (Corners/Edges) */
+.ym-particle-1 {
+  bottom: 64px;
+  left: 18px;
+  opacity: 0.65;
+  animation: ymParticleDrift 18s ease-in-out infinite alternate;
+}
+
+.ym-particle-2 {
+  top: 44px;
+  left: 78px;
+  opacity: 0.55;
+  animation: ymParticleDrift 22s ease-in-out 3s infinite alternate-reverse;
+}
+
+.ym-particle-3 {
+  bottom: 68px;
+  right: 24px;
+  opacity: 0.6;
+  animation: ymParticleDrift 20s ease-in-out 6s infinite alternate;
+}
+
+@keyframes ymParticleDrift {
+  0% { transform: translate(0px, 0px); }
+  100% { transform: translate(12px, -14px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ym-sky-group {
+    transition: none !important;
+  }
+  .ym-day-sun,
+  .ym-day-cloud-1,
+  .ym-day-cloud-2,
+  .ym-day-bird,
+  .ym-sparkle-a,
+  .ym-sparkle-b,
+  .ym-sparkle-c,
+  .ym-night-star-1,
+  .ym-night-star-2,
+  .ym-night-star-3,
+  .ym-night-star-4,
+  .ym-night-star-5,
+  .ym-shooting-star,
+  .ym-particle-1,
+  .ym-particle-2,
+  .ym-particle-3 {
+    animation: none !important;
+  }
+  .ym-shooting-star,
+  .ym-day-bird {
+    display: none;
+  }
+}
