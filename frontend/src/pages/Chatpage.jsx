@@ -81,8 +81,9 @@ const ChatPage = () => {
   const [chatSearchKeyword, setChatSearchKeyword] = useState("");
   const [reactionsMap, setReactionsMap] = useState({});
 
-  // Mobile/Tablet Contact Drawer
+  // Mobile/Tablet Contact Drawer & WhatsApp-style Mobile Navigation ("list" | "chat")
   const [showContactDrawer, setShowContactDrawer] = useState(false);
+  const [mobileView, setMobileView] = useState("list");
 
   // Mini-Games, Leaderboard, Daily Question & Optional Friendship Score
   const [showGamesLauncher, setShowGamesLauncher] = useState(false);
@@ -250,6 +251,7 @@ const ChatPage = () => {
     playBeepSound(900);
     dispatch(setSelectedChat(chat));
     dispatch(fetchMessages(chat._id));
+    setMobileView("chat");
     setShowChatSearch(false);
     setChatSearchKeyword("");
     if (socket) {
@@ -301,6 +303,7 @@ const ChatPage = () => {
       const chat = res.payload;
       dispatch(setSelectedChat(chat));
       dispatch(fetchMessages(chat._id));
+      setMobileView("chat");
       if (socket) socket.emit("joinChat", chat._id);
       setSearchMode(false);
       setSearchTerm("");
@@ -429,6 +432,7 @@ const ChatPage = () => {
       const chat = result.payload;
       dispatch(setSelectedChat(chat));
       dispatch(fetchMessages(chat._id));
+      setMobileView("chat");
 
       if (socket) socket.emit("joinChat", chat._id);
 
@@ -461,6 +465,7 @@ const ChatPage = () => {
     const res = await dispatch(leaveGroup(selectedChat._id));
     if (leaveGroup.fulfilled.match(res)) {
       setShowGroupInfo(false);
+      setMobileView("list");
       dispatch(setSelectedChat(null));
       dispatch(fetchChats());
     } else {
@@ -475,6 +480,7 @@ const ChatPage = () => {
     const res = await dispatch(deleteGroup(selectedChat._id));
     if (deleteGroup.fulfilled.match(res)) {
       setShowGroupInfo(false);
+      setMobileView("list");
       dispatch(setSelectedChat(null));
       dispatch(fetchChats());
     } else {
@@ -570,7 +576,7 @@ const ChatPage = () => {
     <div
       className={`ym-shell ${isDark ? "ym-dark" : ""} ${
         selectedChat ? "has-selected-chat" : ""
-      }`}
+      } ${mobileView === "chat" && selectedChat ? "mobile-chat-open" : ""}`}
     >
       {globalError && (
         <div
@@ -699,7 +705,12 @@ const ChatPage = () => {
             playBeepSound(900);
             setShowGroupInfo(true);
           }}
-          onMobileBack={() => dispatch(setSelectedChat(null))}
+          onMobileBack={() => {
+            playBeepSound(850);
+            setShowContactDrawer(false);
+            setShowChatSearch(false);
+            setMobileView("list");
+          }}
           onToggleMobileContactDrawer={() => setShowContactDrawer((d) => !d)}
           onOpenNewChat={() => {
             playBeepSound(1050);

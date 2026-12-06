@@ -279,6 +279,7 @@ const chatSlice = createSlice({
     chats: [],
     selectedChat: null,
     messages: [],
+    messagesByChatId: {},
     loadingChats: false,
     loadingMessages: false,
     sendingMessage: false,
@@ -286,13 +287,28 @@ const chatSlice = createSlice({
   },
   reducers: {
     setSelectedChat(state, action) {
-      state.selectedChat = action.payload;
-      state.messages = [];
-      if (action.payload?._id) {
-        const idx = state.chats.findIndex((c) => c._id === action.payload._id);
-        if (idx !== -1) {
-          state.chats[idx].unreadCount = 0;
-        }
+      const nextChat = action.payload;
+      const prevId = state.selectedChat?._id;
+      const nextId = nextChat?._id;
+
+      // Preserve messages in cache by chatId when switching or returning
+      if (prevId && state.messages.length > 0) {
+        state.messagesByChatId[prevId] = state.messages;
+      }
+
+      state.selectedChat = nextChat;
+      if (!nextChat) {
+        state.messages = [];
+        return;
+      }
+
+      if (prevId !== nextId) {
+        state.messages = state.messagesByChatId[nextId] || [];
+      }
+
+      const idx = state.chats.findIndex((c) => c._id === nextId);
+      if (idx !== -1) {
+        state.chats[idx].unreadCount = 0;
       }
     },
     addIncomingMessage(state, action) {
@@ -300,6 +316,13 @@ const chatSlice = createSlice({
       const msgChatId = msg?.chat?._id || msg?.chat;
       const isSelectedChat =
         Boolean(state.selectedChat && msgChatId && msgChatId === state.selectedChat._id);
+
+      if (msgChatId) {
+        const cached = state.messagesByChatId[msgChatId] || [];
+        if (!cached.some((m) => m._id && m._id === msg._id)) {
+          state.messagesByChatId[msgChatId] = [...cached, msg];
+        }
+      }
 
       if (isSelectedChat) {
         const alreadyInList = state.messages.some((m) => m._id && m._id === msg._id);
@@ -342,12 +365,19 @@ const chatSlice = createSlice({
     applyGameUpdate(state, action) {
       const updatedGame = action.payload;
       if (!updatedGame?._id) return;
-      state.messages = state.messages.map((m) =>
-        m.gameSession &&
-        (m.gameSession._id === updatedGame._id || m.gameSession === updatedGame._id)
-          ? { ...m, gameSession: updatedGame }
-          : m
-      );
+      const patchList = (list) =>
+        list.map((m) =>
+          m.gameSession &&
+          (m.gameSession._id === updatedGame._id || m.gameSession === updatedGame._id)
+            ? { ...m, gameSession: updatedGame }
+            : m
+        );
+      state.messages = patchList(state.messages);
+      if (updatedGame.chat && state.messagesByChatId[updatedGame.chat]) {
+        state.messagesByChatId[updatedGame.chat] = patchList(
+          state.messagesByChatId[updatedGame.chat]
+        );
+      }
     },
   },
   extraReducers: (builder) => {
@@ -373,12 +403,18 @@ const chatSlice = createSlice({
       })
 
       .addCase(fetchMessages.pending, (state) => {
-        state.loadingMessages = true;
+        state.loadingMessages = state.messages.length === 0;
         state.error = null;
       })
       .addCase(fetchMessages.fulfilled, (state, action) => {
         state.loadingMessages = false;
-        state.messages = action.payload.messages;
+        const { chatId, messages } = action.payload;
+        if (chatId) {
+          state.messagesByChatId[chatId] = messages;
+        }
+        if (!state.selectedChat || state.selectedChat._id === chatId) {
+          state.messages = messages;
+        }
       })
       .addCase(fetchMessages.rejected, (state, action) => {
         state.loadingMessages = false;
@@ -391,7 +427,17 @@ const chatSlice = createSlice({
       })
       .addCase(sendMessage.fulfilled, (state, action) => {
         state.sendingMessage = false;
-        state.messages.push(action.payload);
+        const msg = action.payload;
+        const msgChatId = msg?.chat?._id || msg?.chat;
+        if (!state.messages.some((m) => m._id && m._id === msg._id)) {
+          state.messages.push(msg);
+        }
+        if (msgChatId) {
+          const cached = state.messagesByChatId[msgChatId] || [];
+          if (!cached.some((m) => m._id && m._id === msg._id)) {
+            state.messagesByChatId[msgChatId] = [...cached, msg];
+          }
+        }
         const idx = state.chats.findIndex(
           (c) => c._id === action.payload.chat._id
         );

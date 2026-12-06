@@ -666,94 +666,110 @@
 /* =========================================================
    RESPONSIVE DESIGN
    ========================================================= */
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .y2k-auth-container {
-    grid-template-columns: minmax(320px, 430px) 1fr;
-    gap: 20px;
+    grid-template-columns: minmax(300px, 410px) 1fr;
+    gap: 18px;
   }
 
   .y2k-bust-wrapper {
-    width: 265px;
+    width: 240px;
   }
 
   .y2k-player-window {
-    left: 72px;
-    width: 204px;
+    left: 44px;
+    width: 196px;
   }
 
   .y2k-msg-window {
     left: 0;
-    width: 194px;
+    width: 184px;
   }
 
   .y2k-volume-widget {
-    left: 16px;
+    left: 12px;
   }
 }
 
-@media (max-width: 820px) {
+/* Mobile (<= 767px): Hide all decorative scenes/illustrations, center & enlarge auth card */
+@media (max-width: 767px) {
   .y2k-auth-page {
-    padding: 20px 14px 32px;
-    align-items: flex-start;
+    padding: 20px 14px;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
   }
 
-  .y2k-auth-container {
+  .y2k-auth-container,
+  .y2k-container-register {
     grid-template-columns: 1fr;
-    max-width: 480px;
+    max-width: 520px;
+    width: 100%;
     min-width: 0;
-    gap: 20px;
+    gap: 0;
+  }
+
+  .y2k-scene,
+  .y2k-register-scene,
+  .y2k-player-window,
+  .y2k-msg-window,
+  .y2k-volume-widget,
+  .y2k-perks-window,
+  .y2k-reg-badge-pill {
+    display: none !important;
   }
 
   .y2k-window {
+    width: 100%;
     min-width: 0;
     max-width: 100%;
+    box-shadow: 5px 5px 0 var(--y2k-outline);
   }
 
-  /* Compact hero scene above form on mobile/tablet */
-  .y2k-scene {
-    order: -1;
-    min-height: 210px;
-    justify-content: center;
-    align-items: center;
+  .y2k-window-titlebar {
+    padding: 10px 14px;
   }
 
-  .y2k-bust-wrapper {
-    width: 175px;
-    max-width: 175px;
-    margin: 0;
-  }
-
-  .y2k-moon {
-    width: 46px;
-    height: 46px;
-    top: 8px;
-    left: 18px;
-  }
-
-  .y2k-heart-bubble {
-    width: 56px;
-    top: 8px;
-    right: 22px;
-  }
-
-  .y2k-star-1 { top: 14px; left: 96px; }
-  .y2k-star-2 { bottom: 22px; left: 26px; top: auto; }
-  .y2k-star-3 { top: 76px; right: 20px; }
-  .y2k-star-4 { display: none; }
-
-  /* Hide extra floating windows on small screens to prevent overlap */
-  .y2k-player-window,
-  .y2k-msg-window,
-  .y2k-volume-widget {
-    display: none;
+  .y2k-window-title {
+    font-size: 20px;
   }
 
   .y2k-auth-body {
-    padding: 20px 18px;
+    margin: 8px;
+    padding: 24px 20px;
   }
 
   .y2k-heading {
-    font-size: 32px;
+    font-size: 34px;
+    margin-bottom: 6px;
+  }
+
+  .y2k-subheading {
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin-bottom: 20px;
+  }
+
+  .y2k-form {
+    gap: 17px;
+  }
+
+  .y2k-field label {
+    font-size: 12.5px;
+  }
+
+  .y2k-input {
+    font-size: 16px;
+    padding: 13px 14px 13px 40px;
+  }
+
+  .y2k-input-password {
+    padding-right: 74px;
+  }
+
+  .y2k-submit-btn {
+    padding: 15px 18px;
+    font-size: 15px;
   }
 }
 
@@ -871,40 +887,18 @@
   border: 1.5px solid var(--y2k-outline);
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .y2k-container-register {
-    grid-template-columns: 1fr minmax(320px, 430px);
+    grid-template-columns: 1fr minmax(300px, 410px);
   }
 
   .y2k-reg-art-window {
-    width: 330px;
+    width: 300px;
   }
 
   .y2k-perks-window {
-    width: 224px;
+    width: 214px;
     right: 0;
-  }
-}
-
-@media (max-width: 820px) {
-  .y2k-container-register {
-    grid-template-columns: 1fr;
-  }
-
-  .y2k-register-scene {
-    min-height: auto;
-    justify-content: center;
-    padding: 0;
-  }
-
-  .y2k-reg-art-window {
-    width: 260px;
-    max-width: 100%;
-  }
-
-  .y2k-perks-window,
-  .y2k-reg-badge-pill {
-    display: none;
   }
 }
 
@@ -914,43 +908,22 @@
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 400px) {
   .y2k-auth-page {
-    padding: 14px 10px 24px;
-  }
-
-  .y2k-window {
-    box-shadow: 4px 4px 0 var(--y2k-outline);
-  }
-
-  .y2k-window-title {
-    font-size: 18px;
+    padding: 14px 10px;
   }
 
   .y2k-auth-body {
-    margin: 7px;
-    padding: 16px 14px;
+    margin: 6px;
+    padding: 20px 15px;
   }
 
   .y2k-heading {
-    font-size: 28px;
-  }
-
-  .y2k-scene {
-    min-height: 175px;
-  }
-
-  .y2k-bust-wrapper {
-    width: 148px;
-    max-width: 148px;
-  }
-
-  .y2k-reg-art-window {
-    width: 225px;
+    font-size: 31px;
   }
 }
 
-@media (max-height: 700px) and (min-width: 821px) {
+@media (max-height: 700px) and (min-width: 768px) {
   .y2k-auth-page {
     padding: 16px 20px;
   }
