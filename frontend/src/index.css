@@ -1336,24 +1336,24 @@ html, body, #root {
 }
 
 .profile-root.profile-dark {
-  background-color: #17142B;
+  background-color: #19234D;
   background-image:
-    linear-gradient(to right, rgba(185, 160, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(185, 160, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(155deg, #17142B 0%, #211A3B 38%, #30244E 74%, #40305E 100%);
-  color: #F5ECFF;
+    linear-gradient(to right, rgba(240, 139, 203, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(133, 173, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(155deg, #19234D 0%, #2B1D52 38%, #4B2358 74%, #5E2C54 100%);
+  color: #F7EEFF;
 }
 
 .profile-dark .profile-card {
-  background: #241C3A;
-  border-color: #78609A;
-  box-shadow: 6px 6px 0 rgba(10, 7, 22, 0.65);
-  color: #F5ECFF;
+  background: #231D42;
+  border-color: #9F7ED6;
+  box-shadow: 6px 6px 0 rgba(11, 7, 26, 0.7);
+  color: #F7EEFF;
 }
 
 .profile-dark .profile-titlebar {
-  background: linear-gradient(90deg, #39254F 0%, #432C5C 55%, #342958 100%);
-  border-bottom-color: #78609A;
+  background: linear-gradient(90deg, #5A2863 0%, #3E2A6E 55%, #273970 100%);
+  border-bottom-color: #9F7ED6;
 }
 
 .profile-dark .profile-titlebar-text,
@@ -1396,10 +1396,10 @@ html, body, #root {
 }
 
 .profile-dark .auth-primary-btn {
-  background: linear-gradient(90deg, #C97CE0 0%, #B96FCF 100%);
-  border-color: #78609A;
-  color: #17142B;
-  box-shadow: 4px 4px 0 rgba(10, 7, 22, 0.65);
+  background: linear-gradient(135deg, #F08BCB 0%, #B983FF 55%, #7EA6FF 100%);
+  border-color: #9F7ED6;
+  color: #19122B;
+  box-shadow: 4px 4px 0 rgba(11, 7, 26, 0.7);
 }
 
 .profile-top-actions {
