@@ -15,6 +15,8 @@ const isImageAttachment = (att) => {
 const ChatWindow = ({
   isDark,
   onToggleTheme,
+  sfxEnabled,
+  onToggleSfx,
   selectedChat,
   currentUserId,
   onlineUsers,
@@ -260,6 +262,20 @@ const ChatWindow = ({
                       }}
                     >
                       {showChatSearch ? "Hide Search" : "Find in Chat"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onToggleSfx}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                      }}
+                    >
+                      <span>Sound Effects</span>
+                      <span style={{ fontWeight: 700 }}>
+                        {sfxEnabled ? "ON" : "OFF"}
+                      </span>
                     </button>
                   </div>
                 )}

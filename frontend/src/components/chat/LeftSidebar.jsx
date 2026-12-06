@@ -66,6 +66,8 @@ export const UserAvatar = ({ src, fallback, size = 38 }) => (
 const LeftSidebar = ({
   isDark,
   onToggleTheme,
+  sfxEnabled,
+  onToggleSfx,
   user,
   currentUserId,
   chats,
@@ -452,6 +454,20 @@ const LeftSidebar = ({
             className="ym-more-menu"
             style={{ top: "auto", bottom: "56px", right: "10px" }}
           >
+            <button
+              type="button"
+              onClick={onToggleSfx}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <span>Sound Effects</span>
+              <span style={{ fontWeight: 700 }}>
+                {sfxEnabled ? "ON" : "OFF"}
+              </span>
+            </button>
             <button
               type="button"
               onClick={() => {

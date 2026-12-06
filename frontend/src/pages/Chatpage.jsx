@@ -23,7 +23,9 @@ import {
   playKeyPressSound,
   playSendSound,
   playBeepSound,
+  setSoundEnabled,
 } from "../utils/retroAudio";
+import { playAbqCallIntro, stopAbqCallIntro } from "../utils/abqCallAudio";
 import { useY2KTheme } from "../utils/useY2KTheme";
 import LeftSidebar, { UserAvatar } from "../components/chat/LeftSidebar";
 import ChatWindow from "../components/chat/ChatWindow";
@@ -74,12 +76,25 @@ const ChatPage = () => {
   // Mobile/Tablet Contact Drawer
   const [showContactDrawer, setShowContactDrawer] = useState(false);
 
+  // Sound Effects Setting (persisted)
+  const [sfxEnabled, setSfxEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem("dreamchat_sfx");
+      return saved === null ? true : saved === "true";
+    } catch {
+      return true;
+    }
+  });
+
   // Call Console Modal States
   const [showCallModal, setShowCallModal] = useState(false);
-  const [callType, setCallType] = useState("video");
+  const [callType, setCallType] = useState("voice");
+  const [callStatus, setCallStatus] = useState("ringing"); // "ringing" | "connected"
   const [callTimer, setCallTimer] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(false);
+  const hasPlayedCallIntroRef = useRef(false);
+  const ringingTimeoutRef = useRef(null);
 
   // New Chat / Group Modals
   const [showNewChatModal, setShowNewChatModal] = useState(false);
@@ -96,10 +111,30 @@ const ChatPage = () => {
   const messagesEndRef = useRef(null);
   const typingTimeoutRef = useRef(null);
 
-  // Call timer interval
+  // Sync sound setting & cleanup on unmount
+  useEffect(() => {
+    setSoundEnabled(sfxEnabled);
+    try {
+      localStorage.setItem("dreamchat_sfx", String(sfxEnabled));
+    } catch {
+      // ignore
+    }
+    if (!sfxEnabled) {
+      stopAbqCallIntro();
+    }
+  }, [sfxEnabled]);
+
+  useEffect(() => {
+    return () => {
+      stopAbqCallIntro();
+      if (ringingTimeoutRef.current) clearTimeout(ringingTimeoutRef.current);
+    };
+  }, []);
+
+  // Call timer interval (starts once recipient answers / call connects)
   useEffect(() => {
     let timer;
-    if (showCallModal) {
+    if (showCallModal && callStatus === "connected") {
       timer = setInterval(() => {
         setCallTimer((prev) => prev + 1);
       }, 1000);
@@ -107,7 +142,7 @@ const ChatPage = () => {
       setCallTimer(0);
     }
     return () => clearInterval(timer);
-  }, [showCallModal]);
+  }, [showCallModal, callStatus]);
 
   // Auto scroll to bottom
   useEffect(() => {
@@ -361,12 +396,72 @@ const ChatPage = () => {
     }
   };
 
+  const handleToggleSfx = () => {
+    setSfxEnabled((prev) => {
+      const next = !prev;
+      setSoundEnabled(next);
+      if (next) {
+        playBeepSound(1050);
+      } else {
+        stopAbqCallIntro();
+      }
+      return next;
+    });
+  };
+
+  const handleAnswerCall = () => {
+    stopAbqCallIntro();
+    if (ringingTimeoutRef.current) {
+      clearTimeout(ringingTimeoutRef.current);
+      ringingTimeoutRef.current = null;
+    }
+    playBeepSound(1100);
+    setCallStatus("connected");
+  };
+
+  const handleCloseCallModal = () => {
+    stopAbqCallIntro();
+    if (ringingTimeoutRef.current) {
+      clearTimeout(ringingTimeoutRef.current);
+      ringingTimeoutRef.current = null;
+    }
+    playBeepSound(500);
+    setShowCallModal(false);
+    setCallStatus("ringing");
+    hasPlayedCallIntroRef.current = false;
+  };
+
   const handleStartCall = (type) => {
-    playBeepSound(1300);
+    if (showCallModal) return;
+    if (ringingTimeoutRef.current) {
+      clearTimeout(ringingTimeoutRef.current);
+      ringingTimeoutRef.current = null;
+    }
     setCallType(type);
+    setCallStatus("ringing");
     setIsMuted(false);
     setIsVideoOff(false);
     setShowCallModal(true);
+    hasPlayedCallIntroRef.current = false;
+
+    if (type === "voice" && sfxEnabled && !hasPlayedCallIntroRef.current) {
+      hasPlayedCallIntroRef.current = true;
+      const started = playAbqCallIntro({
+        onEnded: () => {
+          setCallStatus((prev) => (prev === "ringing" ? "connected" : prev));
+        },
+      });
+      if (!started) {
+        ringingTimeoutRef.current = setTimeout(() => {
+          setCallStatus((prev) => (prev === "ringing" ? "connected" : prev));
+        }, 2500);
+      }
+    } else {
+      playBeepSound(1300);
+      ringingTimeoutRef.current = setTimeout(() => {
+        setCallStatus((prev) => (prev === "ringing" ? "connected" : prev));
+      }, 2500);
+    }
   };
 
   const formatTimer = (sec) => {
@@ -430,6 +525,8 @@ const ChatPage = () => {
             playBeepSound(1100);
             toggleTheme();
           }}
+          sfxEnabled={sfxEnabled}
+          onToggleSfx={handleToggleSfx}
           user={user}
           currentUserId={currentUserId}
           chats={chats}
@@ -471,6 +568,8 @@ const ChatPage = () => {
             playBeepSound(1100);
             toggleTheme();
           }}
+          sfxEnabled={sfxEnabled}
+          onToggleSfx={handleToggleSfx}
           selectedChat={selectedChat}
           currentUserId={currentUserId}
           onlineUsers={onlineUsers}
@@ -707,7 +806,11 @@ const ChatPage = () => {
               {callType === "video" ? "Video Call" : "Voice Call"}
             </h3>
             <p className="modal-subtitle">
-              Connected • {formatTimer(callTimer)}
+              {callStatus === "ringing"
+                ? sfxEnabled
+                  ? "Calling... Yo, yo, yo from the ABQ!"
+                  : "Calling..."
+                : `Connected • ${formatTimer(callTimer)}`}
             </p>
 
             <div className="audio-spectrum-container">
@@ -722,41 +825,59 @@ const ChatPage = () => {
               )}
             </div>
 
-            <div style={{ display: "flex", justifyContent: "center", gap: 10, marginTop: 16 }}>
-              <button
-                type="button"
-                className={`btn-secondary ${isMuted ? "btn-danger" : ""}`}
-                onClick={() => {
-                  playBeepSound();
-                  setIsMuted((m) => !m);
-                }}
-              >
-                {isMuted ? "Unmute" : "Mute"}
-              </button>
+            <div style={{ display: "flex", justifyContent: "center", gap: 10, marginTop: 16, flexWrap: "wrap" }}>
+              {callStatus === "ringing" ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={handleAnswerCall}
+                  >
+                    Answer
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-danger"
+                    onClick={handleCloseCallModal}
+                  >
+                    Cancel Call
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className={`btn-secondary ${isMuted ? "btn-danger" : ""}`}
+                    onClick={() => {
+                      playBeepSound();
+                      setIsMuted((m) => !m);
+                    }}
+                  >
+                    {isMuted ? "Unmute" : "Mute"}
+                  </button>
 
-              {callType === "video" && (
-                <button
-                  type="button"
-                  className={`btn-secondary ${isVideoOff ? "btn-danger" : ""}`}
-                  onClick={() => {
-                    playBeepSound();
-                    setIsVideoOff((v) => !v);
-                  }}
-                >
-                  {isVideoOff ? "Cam On" : "Cam Off"}
-                </button>
+                  {callType === "video" && (
+                    <button
+                      type="button"
+                      className={`btn-secondary ${isVideoOff ? "btn-danger" : ""}`}
+                      onClick={() => {
+                        playBeepSound();
+                        setIsVideoOff((v) => !v);
+                      }}
+                    >
+                      {isVideoOff ? "Cam On" : "Cam Off"}
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    className="btn-danger"
+                    onClick={handleCloseCallModal}
+                  >
+                    End Call
+                  </button>
+                </>
               )}
-
-              <button
-                type="button"
-                className="btn-danger"
-                onClick={() => {
-                  playBeepSound(500);
-                  setShowCallModal(false);
-                }}
-              >
-                End Call
-              </button>
             </div>
           </div>
         </div>
