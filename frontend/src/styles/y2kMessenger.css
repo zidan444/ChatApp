@@ -1508,6 +1508,60 @@
   z-index: 1;
 }
 
+/* Message stage sits above composer so mountains anchor to bottom of message area */
+.ym-messages-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ym-mountain-backdrop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(105px, 21vh, 185px);
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.ym-mountain-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: bottom center;
+  display: block;
+  transition: opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ym-mountain-img.is-visible {
+  opacity: 0.92;
+}
+
+.ym-mountain-img.is-hidden {
+  opacity: 0;
+}
+
+@media (max-width: 767px) {
+  .ym-mountain-backdrop {
+    height: clamp(76px, 15vh, 128px);
+  }
+}
+
+@media (max-height: 640px) {
+  .ym-mountain-backdrop {
+    height: clamp(70px, 16vh, 115px);
+  }
+}
+
 .ym-sky-group {
   position: absolute;
   inset: 0;
@@ -1554,8 +1608,8 @@
 }
 
 .ym-day-cloud-2 {
-  bottom: 22px;
-  right: 24px;
+  top: 56px;
+  right: 92px;
   opacity: 0.8;
   animation: ymCloudDrift 32s ease-in-out 4s infinite alternate-reverse;
 }
@@ -1609,7 +1663,7 @@
 
 /* Daytime: Staggered Occasional Sparkles (Edges/Corners) */
 .ym-sparkle-a {
-  bottom: 28px;
+  top: 94px;
   left: 24px;
   animation: ymTwinkleRare 6.5s ease-in-out 0.5s infinite;
 }
@@ -1621,7 +1675,7 @@
 }
 
 .ym-sparkle-c {
-  bottom: 72px;
+  top: 132px;
   right: 22px;
   animation: ymTwinkleRare 8.2s ease-in-out 5.1s infinite;
 }
@@ -1652,19 +1706,19 @@
 }
 
 .ym-night-star-3 {
-  bottom: 26px;
-  left: 28px;
+  top: 108px;
+  left: 34px;
   animation: ymStarTwinkle 6.2s ease-in-out 2.8s infinite;
 }
 
 .ym-night-star-4 {
-  bottom: 24px;
+  top: 134px;
   right: 26px;
   animation: ymStarTwinkle 5.2s ease-in-out 0.9s infinite;
 }
 
 .ym-night-star-5 {
-  top: 48%;
+  top: 42%;
   left: 14px;
   animation: ymStarTwinkle 6.8s ease-in-out 3.7s infinite;
 }
@@ -1702,7 +1756,7 @@
 
 /* Nighttime: Very Slow Glowing Particles (Corners/Edges) */
 .ym-particle-1 {
-  bottom: 64px;
+  top: 74px;
   left: 18px;
   opacity: 0.65;
   animation: ymParticleDrift 18s ease-in-out infinite alternate;
@@ -1716,8 +1770,8 @@
 }
 
 .ym-particle-3 {
-  bottom: 68px;
-  right: 24px;
+  top: 102px;
+  right: 44px;
   opacity: 0.6;
   animation: ymParticleDrift 20s ease-in-out 6s infinite alternate;
 }
@@ -1728,7 +1782,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ym-sky-group {
+  .ym-sky-group,
+  .ym-mountain-img {
     transition: none !important;
   }
   .ym-day-sun,

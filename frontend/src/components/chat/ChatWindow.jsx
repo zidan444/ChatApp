@@ -2,6 +2,8 @@ import React, { useRef, useState, useEffect } from "react";
 import { UserAvatar } from "./LeftSidebar";
 import { formatMessageTime, formatMessageDate } from "../../utils/dateFormat";
 import ChatSkyDecorations from "./ChatSkyDecorations";
+import mountainsLight from "../../assets/mountains-light.svg";
+import mountainsDark from "../../assets/mountains-dark.svg";
 
 const QUICK_EMOJIS = ["😊", "👍", "✨", "❤️", "🔥", "🎉", "🎧", "💻", "🌙", "☕", "😎", "🚀"];
 const REACTION_EMOJIS = ["👍", "❤️", "😂", "✨", "🔥"];
@@ -334,12 +336,26 @@ const ChatWindow = ({
         </div>
       )}
 
-      {/* Main Chat Canvas with Subtle Grid + Minimal Living Sky Decorations */}
+      {/* Main Chat Canvas (Static Background) */}
       <div className="ym-canvas-wrap">
-        <ChatSkyDecorations isDark={isDark} />
+        <div className="ym-messages-stage">
+          <ChatSkyDecorations isDark={isDark} />
 
-        {selectedChat ? (
-          <>
+          {/* Stationary Pixel-Art Mountain Landscape Anchored at Bottom of Message Area */}
+          <div className="ym-mountain-backdrop" aria-hidden="true">
+            <img
+              src={mountainsLight}
+              alt=""
+              className={`ym-mountain-img ${isDark ? "is-hidden" : "is-visible"}`}
+            />
+            <img
+              src={mountainsDark}
+              alt=""
+              className={`ym-mountain-img ${isDark ? "is-visible" : "is-hidden"}`}
+            />
+          </div>
+
+          {selectedChat ? (
             <div className="ym-messages-scroll">
               {loadingMessages ? (
                 <div className="ym-date-pill">Loading messages...</div>
@@ -456,9 +472,29 @@ const ChatWindow = ({
 
               <div ref={messagesEndRef} />
             </div>
+          ) : (
+            <div className="ym-empty-chat">
+              <div className="ym-empty-card">
+                <h2>Welcome to DreamChat</h2>
+                <p>
+                  Pick any conversation or registered user from the left sidebar to
+                  start chatting!
+                </p>
+                <button
+                  type="button"
+                  className="ym-new-chat-btn"
+                  onClick={onOpenNewChat}
+                >
+                  + Start a New Chat
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
 
-            {/* Bottom Composer */}
-            <div ref={composerRef} className="ym-composer-area">
+        {/* Bottom Composer */}
+        {selectedChat && (
+          <div ref={composerRef} className="ym-composer-area">
               {pendingAttachments.length > 0 && (
                 <div className="ym-pending-attachments">
                   {pendingAttachments.map((att, idx) => (
@@ -589,24 +625,6 @@ const ChatWindow = ({
                 </button>
               </form>
             </div>
-          </>
-        ) : (
-          <div className="ym-empty-chat">
-            <div className="ym-empty-card">
-              <h2>Welcome to DreamChat</h2>
-              <p>
-                Pick any conversation or registered user from the left sidebar to
-                start chatting!
-              </p>
-              <button
-                type="button"
-                className="ym-new-chat-btn"
-                onClick={onOpenNewChat}
-              >
-                + Start a New Chat
-              </button>
-            </div>
-          </div>
         )}
       </div>
     </main>
