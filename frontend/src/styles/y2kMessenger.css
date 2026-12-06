@@ -1508,7 +1508,6 @@
   z-index: 1;
 }
 
-/* Message stage sits above composer so mountains anchor to bottom of message area */
 .ym-messages-stage {
   position: relative;
   flex: 1;
@@ -1516,50 +1515,6 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-.ym-mountain-backdrop {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: clamp(105px, 21vh, 185px);
-  pointer-events: none;
-  user-select: none;
-  overflow: hidden;
-  z-index: 1;
-}
-
-.ym-mountain-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: bottom center;
-  display: block;
-  transition: opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.ym-mountain-img.is-visible {
-  opacity: 0.92;
-}
-
-.ym-mountain-img.is-hidden {
-  opacity: 0;
-}
-
-@media (max-width: 767px) {
-  .ym-mountain-backdrop {
-    height: clamp(76px, 15vh, 128px);
-  }
-}
-
-@media (max-height: 640px) {
-  .ym-mountain-backdrop {
-    height: clamp(70px, 16vh, 115px);
-  }
 }
 
 .ym-sky-group {
@@ -1782,8 +1737,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ym-sky-group,
-  .ym-mountain-img {
+  .ym-sky-group {
     transition: none !important;
   }
   .ym-day-sun,

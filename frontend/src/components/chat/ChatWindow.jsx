@@ -2,8 +2,6 @@ import React, { useRef, useState, useEffect } from "react";
 import { UserAvatar } from "./LeftSidebar";
 import { formatMessageTime, formatMessageDate } from "../../utils/dateFormat";
 import ChatSkyDecorations from "./ChatSkyDecorations";
-import mountainsLight from "../../assets/mountains-light.svg";
-import mountainsDark from "../../assets/mountains-dark.svg";
 
 const QUICK_EMOJIS = ["😊", "👍", "✨", "❤️", "🔥", "🎉", "🎧", "💻", "🌙", "☕", "😎", "🚀"];
 const REACTION_EMOJIS = ["👍", "❤️", "😂", "✨", "🔥"];
@@ -340,20 +338,6 @@ const ChatWindow = ({
       <div className="ym-canvas-wrap">
         <div className="ym-messages-stage">
           <ChatSkyDecorations isDark={isDark} />
-
-          {/* Stationary Pixel-Art Mountain Landscape Anchored at Bottom of Message Area */}
-          <div className="ym-mountain-backdrop" aria-hidden="true">
-            <img
-              src={mountainsLight}
-              alt=""
-              className={`ym-mountain-img ${isDark ? "is-hidden" : "is-visible"}`}
-            />
-            <img
-              src={mountainsDark}
-              alt=""
-              className={`ym-mountain-img ${isDark ? "is-visible" : "is-hidden"}`}
-            />
-          </div>
 
           {selectedChat ? (
             <div className="ym-messages-scroll">
