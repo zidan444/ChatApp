@@ -5,10 +5,10 @@
 import { getSoundEnabled } from "./retroAudio";
 
 const ABQ_VERSE_LINES = [
-  "Yo, yo, yo! One four eight, three to the three to the six to the nine! Calling live from the ABQ!",
-  "Crystal clear signal coming straight through your screen, DreamChat squad keeping the vibes supreme!",
+  "Yo, yo, yo! Calling live straight out of the ABQ!",
+  "Crystal clear signal coming right through your screen, DreamChat squad keeping the vibes supreme!",
   "Pick up the receiver, don't leave me on hold, we got stories to tell and big plans to unfold!",
-  "Yo, answer the line, let's get this conversation started right now! What up, biatch? Let's go!",
+  "Yo, answer the line, let's get this conversation started right now! ABQ in the house, let's go!",
 ];
 
 let beatCtx = null;
