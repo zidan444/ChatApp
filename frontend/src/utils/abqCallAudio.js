@@ -1,12 +1,14 @@
 // src/utils/abqCallAudio.js
-// Original Breaking Bad-inspired ABQ hip-hop outgoing call Easter egg
-// Uses Web Speech API (spoken intro) + Web Audio API (synthesized boom-bap beat).
+// Original Breaking Bad-inspired extended ABQ hip-hop outgoing call Easter egg
+// Uses chained Web Speech API utterances + Web Audio API 4-bar boom-bap beat.
 
 import { getSoundEnabled } from "./retroAudio";
 
-const INTRO_LINES = [
-  "Yo, yo, yo! Calling from the ABQ! Let's get this conversation started!",
-  "Yo, yo, yo! Live from the ABQ! Pick up the line, let's talk!",
+const ABQ_VERSE_LINES = [
+  "Yo, yo, yo! One four eight, three to the three to the six to the nine! Calling live from the ABQ!",
+  "Crystal clear signal coming straight through your screen, DreamChat squad keeping the vibes supreme!",
+  "Pick up the receiver, don't leave me on hold, we got stories to tell and big plans to unfold!",
+  "Yo, answer the line, let's get this conversation started right now! What up, biatch? Let's go!",
 ];
 
 let beatCtx = null;
@@ -118,6 +120,22 @@ const playFunkBass = (ctx, dest, freq) => {
   osc.stop(now + 0.24);
 };
 
+const playSynthStab = (ctx, dest, freqs) => {
+  const now = ctx.currentTime;
+  freqs.forEach((f) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(f, now);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    osc.connect(gain);
+    gain.connect(dest);
+    osc.start(now);
+    osc.stop(now + 0.36);
+  });
+};
+
 const pickEnergeticMaleVoice = (voices) => {
   if (!voices || voices.length === 0) return null;
   const enVoices = voices.filter((v) => /^en/i.test(v.lang));
@@ -168,23 +186,32 @@ export const playAbqCallIntro = ({ onEnded } = {}) => {
 
   isPlayingIntro = true;
 
-  // 1. Start punchy 94 BPM ABQ hip-hop beat via Web Audio API
+  // 1. Start punchy 94 BPM 4-bar ABQ boom-bap beat via Web Audio API
   try {
     const ctx = ensureBeatContext();
     if (ctx && beatMasterGain) {
       beatMasterGain.gain.setValueAtTime(0.24, ctx.currentTime);
       let step = 0;
-      const bassPattern = [73.42, 0, 73.42, 87.31, 0, 98.0, 73.42, 65.41]; // D2 minor groove
+      const bassPattern = [
+        73.42, 0, 73.42, 87.31, 0, 98.0, 73.42, 65.41,
+        73.42, 0, 82.41, 87.31, 0, 110.0, 98.0, 87.31,
+      ];
       const stepMs = (60 / 94 / 2) * 1000;
 
       const tick = () => {
         if (!isPlayingIntro || !beatCtx || beatCtx.state === "suspended") return;
-        const s = step % 8;
-        if (s === 0 || s === 3) playHipHopKick(beatCtx, beatMasterGain);
-        if (s === 2 || s === 6) playHipHopSnare(beatCtx, beatMasterGain);
+        const s16 = step % 16;
+        const s8 = step % 8;
+        if (s8 === 0 || s8 === 3) playHipHopKick(beatCtx, beatMasterGain);
+        if (s8 === 2 || s8 === 6) playHipHopSnare(beatCtx, beatMasterGain);
         playHipHopHat(beatCtx, beatMasterGain);
-        if (bassPattern[s] > 0) {
-          playFunkBass(beatCtx, beatMasterGain, bassPattern[s]);
+        if (bassPattern[s16] > 0) {
+          playFunkBass(beatCtx, beatMasterGain, bassPattern[s16]);
+        }
+        if (s16 === 0) {
+          playSynthStab(beatCtx, beatMasterGain, [293.66, 349.23, 440.0]); // Dm7
+        } else if (s16 === 8) {
+          playSynthStab(beatCtx, beatMasterGain, [261.63, 329.63, 392.0]); // C
         }
         step += 1;
       };
@@ -196,48 +223,57 @@ export const playAbqCallIntro = ({ onEnded } = {}) => {
     // Respect browser audio permissions gracefully
   }
 
-  // 2. Speak the enthusiastic ABQ line via Web Speech API
+  // 2. Chain 4 energetic ABQ verse lines via Web Speech API (~15-18 seconds)
   let speechStarted = false;
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
-    try {
-      const line = INTRO_LINES[0];
-      const utterance = new SpeechSynthesisUtterance(line);
-      const voices = window.speechSynthesis.getVoices();
-      const chosenVoice = pickEnergeticMaleVoice(voices);
-      if (chosenVoice) utterance.voice = chosenVoice;
+    const speakLine = (index) => {
+      if (!isPlayingIntro) return;
+      if (index >= ABQ_VERSE_LINES.length) {
+        stopAbqCallIntro();
+        if (onEnded) onEnded();
+        return;
+      }
 
-      utterance.rate = 1.12;
-      utterance.pitch = 0.94;
-      utterance.volume = 0.95;
+      try {
+        const utterance = new SpeechSynthesisUtterance(ABQ_VERSE_LINES[index]);
+        const voices = window.speechSynthesis.getVoices();
+        const chosenVoice = pickEnergeticMaleVoice(voices);
+        if (chosenVoice) utterance.voice = chosenVoice;
 
-      utterance.onend = () => {
-        if (activeUtterance === utterance) {
-          stopAbqCallIntro();
-          if (onEnded) onEnded();
-        }
-      };
+        utterance.rate = 1.1;
+        utterance.pitch = 0.94;
+        utterance.volume = 0.95;
 
-      utterance.onerror = () => {
-        if (activeUtterance === utterance) {
-          stopAbqCallIntro();
-        }
-      };
+        utterance.onend = () => {
+          if (activeUtterance === utterance && isPlayingIntro) {
+            speakLine(index + 1);
+          }
+        };
 
-      activeUtterance = utterance;
-      window.speechSynthesis.speak(utterance);
-      speechStarted = true;
-    } catch {
-      speechStarted = false;
-    }
+        utterance.onerror = () => {
+          if (activeUtterance === utterance) {
+            stopAbqCallIntro();
+          }
+        };
+
+        activeUtterance = utterance;
+        window.speechSynthesis.speak(utterance);
+        speechStarted = true;
+      } catch {
+        stopAbqCallIntro();
+      }
+    };
+
+    speakLine(0);
   }
 
-  // Safety stop so beat never runs indefinitely if SpeechSynthesis is unavailable
+  // Safety timeout cap for the extended intro (~22s with speech, ~12s beat-only fallback)
   autoStopTimer = setTimeout(() => {
     if (isPlayingIntro) {
       stopAbqCallIntro();
       if (onEnded) onEnded();
     }
-  }, speechStarted ? 5200 : 3800);
+  }, speechStarted ? 22000 : 12000);
 
   return true;
 };
