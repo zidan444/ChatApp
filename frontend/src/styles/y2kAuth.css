@@ -16,9 +16,10 @@
   --y2k-text: #30283B;
 
   min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -664,128 +665,6 @@
 }
 
 /* =========================================================
-   RESPONSIVE DESIGN
-   ========================================================= */
-@media (max-width: 1023px) {
-  .y2k-auth-container {
-    grid-template-columns: minmax(300px, 410px) 1fr;
-    gap: 18px;
-  }
-
-  .y2k-bust-wrapper {
-    width: 240px;
-  }
-
-  .y2k-player-window {
-    left: 44px;
-    width: 196px;
-  }
-
-  .y2k-msg-window {
-    left: 0;
-    width: 184px;
-  }
-
-  .y2k-volume-widget {
-    left: 12px;
-  }
-}
-
-/* Mobile (<= 767px): Hide all decorative scenes/illustrations, center & enlarge auth card */
-@media (max-width: 767px) {
-  .y2k-auth-page {
-    padding: 20px 14px;
-    align-items: center;
-    justify-content: center;
-    min-height: 100dvh;
-  }
-
-  .y2k-auth-container,
-  .y2k-container-register {
-    grid-template-columns: 1fr;
-    max-width: 520px;
-    width: 100%;
-    min-width: 0;
-    gap: 0;
-  }
-
-  .y2k-scene,
-  .y2k-register-scene,
-  .y2k-player-window,
-  .y2k-msg-window,
-  .y2k-volume-widget,
-  .y2k-perks-window,
-  .y2k-reg-badge-pill {
-    display: none !important;
-  }
-
-  .y2k-window {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    box-shadow: 5px 5px 0 var(--y2k-outline);
-  }
-
-  .y2k-window-titlebar {
-    padding: 10px 14px;
-  }
-
-  .y2k-window-title {
-    font-size: 20px;
-  }
-
-  .y2k-auth-body {
-    margin: 8px;
-    padding: 24px 20px;
-  }
-
-  .y2k-heading {
-    font-size: 34px;
-    margin-bottom: 6px;
-  }
-
-  .y2k-subheading {
-    font-size: 13.5px;
-    line-height: 1.55;
-    margin-bottom: 20px;
-  }
-
-  .y2k-form {
-    gap: 17px;
-  }
-
-  .y2k-field label {
-    font-size: 12.5px;
-  }
-
-  .y2k-input {
-    font-size: 16px;
-    padding: 13px 14px 13px 40px;
-  }
-
-  .y2k-input-password {
-    padding-right: 74px;
-  }
-
-  .y2k-submit-btn {
-    padding: 15px 18px;
-    font-size: 15px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .y2k-window,
-  .y2k-scene,
-  .y2k-float-slow,
-  .y2k-float-medium,
-  .y2k-twinkle,
-  .y2k-twinkle-delay,
-  .y2k-progress-fill.playing {
-    animation: none !important;
-  }
-}
-
-/* =========================================================
    SIGN UP (REGISTER) DISTINCT SCENE & MIRRORED LAYOUT
    ========================================================= */
 .y2k-container-register {
@@ -887,9 +766,35 @@
   border: 1.5px solid var(--y2k-outline);
 }
 
+/* =========================================================
+   RESPONSIVE DESIGN (CASCADE ORDER: TABLET -> MOBILE)
+   ========================================================= */
 @media (max-width: 1023px) {
+  .y2k-auth-container {
+    grid-template-columns: minmax(300px, 410px) 1fr;
+    gap: 18px;
+  }
+
   .y2k-container-register {
     grid-template-columns: 1fr minmax(300px, 410px);
+  }
+
+  .y2k-bust-wrapper {
+    width: 240px;
+  }
+
+  .y2k-player-window {
+    left: 44px;
+    width: 196px;
+  }
+
+  .y2k-msg-window {
+    left: 0;
+    width: 184px;
+  }
+
+  .y2k-volume-widget {
+    left: 12px;
   }
 
   .y2k-reg-art-window {
@@ -899,6 +804,90 @@
   .y2k-perks-window {
     width: 214px;
     right: 0;
+  }
+}
+
+/* Mobile (<= 767px): Hide all decorative scenes/illustrations, center & enlarge auth card */
+@media (max-width: 767px) {
+  .y2k-auth-page {
+    padding: 20px 14px;
+    padding-top: max(20px, env(safe-area-inset-top));
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+  }
+
+  .y2k-auth-container,
+  .y2k-container-register {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+    width: 100%;
+    min-width: 0;
+    gap: 0;
+  }
+
+  .y2k-scene,
+  .y2k-register-scene,
+  .y2k-player-window,
+  .y2k-msg-window,
+  .y2k-volume-widget,
+  .y2k-perks-window,
+  .y2k-reg-badge-pill {
+    display: none !important;
+  }
+
+  .y2k-window {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-shadow: 5px 5px 0 var(--y2k-outline);
+  }
+
+  .y2k-window-titlebar {
+    padding: 10px 14px;
+  }
+
+  .y2k-window-title {
+    font-size: 20px;
+  }
+
+  .y2k-auth-body {
+    margin: 8px;
+    padding: 24px 20px;
+  }
+
+  .y2k-heading {
+    font-size: 34px;
+    margin-bottom: 6px;
+  }
+
+  .y2k-subheading {
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin-bottom: 20px;
+  }
+
+  .y2k-form {
+    gap: 17px;
+  }
+
+  .y2k-field label {
+    font-size: 12.5px;
+  }
+
+  .y2k-input {
+    font-size: 16px;
+    padding: 13px 14px 13px 40px;
+  }
+
+  .y2k-input-password {
+    padding-right: 74px;
+  }
+
+  .y2k-submit-btn {
+    padding: 15px 18px;
+    font-size: 15px;
   }
 }
 
@@ -935,5 +924,17 @@
 
   .y2k-bust-wrapper {
     width: 280px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .y2k-window,
+  .y2k-scene,
+  .y2k-float-slow,
+  .y2k-float-medium,
+  .y2k-twinkle,
+  .y2k-twinkle-delay,
+  .y2k-progress-fill.playing {
+    animation: none !important;
   }
 }

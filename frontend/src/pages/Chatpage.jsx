@@ -84,6 +84,7 @@ const ChatPage = () => {
   // Mobile/Tablet Contact Drawer & WhatsApp-style Mobile Navigation ("list" | "chat")
   const [showContactDrawer, setShowContactDrawer] = useState(false);
   const [mobileView, setMobileView] = useState("list");
+  const [viewportHeight, setViewportHeight] = useState(null);
 
   // Mini-Games, Leaderboard, Daily Question & Optional Friendship Score
   const [showGamesLauncher, setShowGamesLauncher] = useState(false);
@@ -149,6 +150,23 @@ const ChatPage = () => {
       stopAbqCallIntro();
     }
   }, [sfxEnabled]);
+
+  useEffect(() => {
+    const updateVh = () => {
+      if (window.visualViewport) {
+        setViewportHeight(Math.round(window.visualViewport.height));
+      } else {
+        setViewportHeight(window.innerHeight);
+      }
+    };
+    updateVh();
+    window.visualViewport?.addEventListener("resize", updateVh);
+    window.addEventListener("resize", updateVh);
+    return () => {
+      window.visualViewport?.removeEventListener("resize", updateVh);
+      window.removeEventListener("resize", updateVh);
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -577,6 +595,7 @@ const ChatPage = () => {
       className={`ym-shell ${isDark ? "ym-dark" : ""} ${
         selectedChat ? "has-selected-chat" : ""
       } ${mobileView === "chat" && selectedChat ? "mobile-chat-open" : ""}`}
+      style={viewportHeight ? { "--ym-vh": `${viewportHeight}px` } : undefined}
     >
       {globalError && (
         <div
