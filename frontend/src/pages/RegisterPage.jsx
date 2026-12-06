@@ -9,6 +9,9 @@ import {
   playBeepSound,
 } from "../utils/retroAudio";
 import RetroAuthLayout from "../components/auth/RetroAuthLayout";
+import PixelAvatar from "../components/avatar/PixelAvatar";
+import AvatarCreatorStudio from "../components/avatar/AvatarCreatorStudio";
+import { randomizeAvatarConfig } from "../utils/avatarConfig";
 
 const RegisterPage = () => {
   const dispatch = useDispatch();
@@ -17,6 +20,8 @@ const RegisterPage = () => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [slowServer, setSlowServer] = useState(false);
+  const [showAvatarStudio, setShowAvatarStudio] = useState(false);
+  const [avatarConfig, setAvatarConfig] = useState(() => randomizeAvatarConfig());
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -40,7 +45,7 @@ const RegisterPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     playDialupSound();
-    const result = await dispatch(registerUser(form));
+    const result = await dispatch(registerUser({ ...form, avatarConfig }));
     if (registerUser.fulfilled.match(result)) {
       navigate("/chats");
     }
@@ -71,8 +76,43 @@ const RegisterPage = () => {
 
       <h1 className="y2k-heading">Create Account</h1>
       <p className="y2k-subheading">
-        Choose your display name and join the conversation.
+        Customize your pixel character and join the conversation.
       </p>
+
+      {/* Starter Pixel Avatar Preview + Studio Trigger */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "12px",
+          padding: "10px 12px",
+          marginBottom: "16px",
+          background: "#FFF0D6",
+          border: "2px solid #29233A",
+          borderRadius: "10px",
+        }}
+      >
+        <PixelAvatar config={avatarConfig} size={54} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: "11.5px", fontWeight: 700, color: "#29233A" }}>
+            Your Pixel Avatar
+          </div>
+          <div style={{ fontSize: "10.5px", color: "#5C4F6E" }}>
+            Build your custom character
+          </div>
+        </div>
+        <button
+          type="button"
+          className="y2k-pw-toggle"
+          style={{ position: "static", padding: "6px 10px" }}
+          onClick={() => {
+            playBeepSound(1050);
+            setShowAvatarStudio(true);
+          }}
+        >
+          Customize
+        </button>
+      </div>
 
       <form className="y2k-form" onSubmit={handleSubmit}>
         <div className="y2k-field">
@@ -225,6 +265,17 @@ const RegisterPage = () => {
           Sign in here
         </Link>
       </p>
+
+      {showAvatarStudio && (
+        <AvatarCreatorStudio
+          initialConfig={avatarConfig}
+          onSave={({ avatarConfig: nextConfig }) => {
+            setAvatarConfig(nextConfig);
+            setShowAvatarStudio(false);
+          }}
+          onClose={() => setShowAvatarStudio(false)}
+        />
+      )}
     </RetroAuthLayout>
   );
 };

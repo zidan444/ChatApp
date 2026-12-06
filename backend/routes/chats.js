@@ -12,6 +12,7 @@ import {
   leaveGroup,
   deleteGroup,
   addAdminToGroup,
+  updateChatTheme,
 } from '../controllers/chatController.js';
 
 
@@ -24,6 +25,7 @@ router.put('/group/rename', protect, renameGroup);
 router.put('/group/remove-user', protect, removeFromGroup);
 router.put('/group/add-user', protect, addToGroup);
 router.put('/group/avatar', protect, updateGroupAvatar);
+router.put('/theme', protect, updateChatTheme);
 router.post('/group/leave', protect, leaveGroup);
 router.put('/group/add-admin', protect, addAdminToGroup);
 router.delete('/group/:chatId', protect, deleteGroup);

@@ -17,6 +17,8 @@ import {
   leaveGroup,
   deleteGroup,
   renameGroup,
+  updateChatTheme,
+  applyChatThemeUpdate,
 } from "../store/chatSlice";
 import { searchUsers, clearUserSearch, fetchAllUsers } from "../store/userSlice";
 import {
@@ -190,6 +192,10 @@ const ChatPage = () => {
 
       playBeepSound(1100, 0.08);
       dispatch(addIncomingMessage(message));
+    });
+
+    socket.on("chatThemeUpdated", (updatedChat) => {
+      dispatch(applyChatThemeUpdate(updatedChat));
     });
 
     return () => {
@@ -618,6 +624,11 @@ const ChatPage = () => {
             }));
           }}
           messagesEndRef={messagesEndRef}
+          onSelectChatTheme={(themeId) => {
+            if (!selectedChat) return;
+            playBeepSound(1100);
+            dispatch(updateChatTheme({ chatId: selectedChat._id, chatTheme: themeId }));
+          }}
           getChatTitleAndUser={getChatTitleAndUser}
           getEntityId={getEntityId}
         />
@@ -707,7 +718,13 @@ const ChatPage = () => {
                         style={{ border: "1.5px solid var(--ym-subtle-border)" }}
                         onClick={() => handleAccessUserChat(u._id)}
                       >
-                        <UserAvatar src={u.avatar} fallback={u.name} size={34} />
+                        <UserAvatar
+                          avatarConfig={u.avatarConfig}
+                          seed={getEntityId(u) || u.name}
+                          borderStyle={u.avatarBorder}
+                          fallback={u.name}
+                          size={34}
+                        />
                         <div className="ym-convo-body">
                           <div className="ym-convo-name">{u.name}</div>
                           <div className="ym-convo-preview">{u.email}</div>
@@ -763,7 +780,13 @@ const ChatPage = () => {
                           style={{ border: "1.5px solid var(--ym-subtle-border)" }}
                           onClick={() => toggleUserInGroup(u)}
                         >
-                          <UserAvatar src={u.avatar} fallback={u.name} size={30} />
+                          <UserAvatar
+                            avatarConfig={u.avatarConfig}
+                            seed={uid || u.name}
+                            borderStyle={u.avatarBorder}
+                            fallback={u.name}
+                            size={30}
+                          />
                           <div className="ym-convo-body">
                             <div className="ym-convo-name">
                               {isSel ? "✓ " : ""}

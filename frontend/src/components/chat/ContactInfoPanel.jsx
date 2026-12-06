@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { UserAvatar } from "./LeftSidebar";
 import { formatMessageDate } from "../../utils/dateFormat";
+import { PROFILE_BADGES } from "../../utils/avatarConfig";
 
 const isImageAttachment = (att) => {
   if (!att?.url) return false;
@@ -61,6 +62,14 @@ const ContactInfoPanel = ({
   const visibleMedia = showAllMedia ? sharedMedia : sharedMedia.slice(0, 3);
   const visibleFiles = showAllFiles ? sharedFiles : sharedFiles.slice(0, 3);
 
+  const otherBadges = (primaryOther?.badges || ["early-user"]).slice(0, 3);
+  const nameplateClass =
+    !isGroup && primaryOther?.nameplate && primaryOther.nameplate !== "classic"
+      ? `ym-nameplate-${primaryOther.nameplate}`
+      : "";
+
+  const friendshipLevel = Math.min(10, 1 + Math.floor((messages?.length || 0) / 8));
+
   return (
     <aside
       className={`ym-panel ym-contact-panel ${isOpenDrawer ? "open" : ""}`}
@@ -92,13 +101,24 @@ const ContactInfoPanel = ({
               <div className="ym-avatar-wrap">
                 <UserAvatar
                   src={isGroup ? selectedChat.avatar : primaryOther?.avatar}
+                  avatarConfig={primaryOther?.avatarConfig}
+                  seed={getEntityId(primaryOther) || displayName}
+                  borderStyle={primaryOther?.avatarBorder}
+                  isGroup={isGroup}
                   fallback={displayName}
                   size={84}
                 />
-                {isOnline && <span className="ym-online-dot" style={{ width: 14, height: 14 }} />}
+                {isOnline && (
+                  <span
+                    className="ym-online-dot"
+                    style={{ width: 14, height: 14 }}
+                  />
+                )}
               </div>
 
-              <div className="ym-contact-name">{displayName}</div>
+              <div className={`ym-contact-name ${nameplateClass}`}>
+                {displayName}
+              </div>
 
               <div className="ym-contact-status">
                 <span
@@ -120,8 +140,29 @@ const ContactInfoPanel = ({
                 </span>
               </div>
 
-              {!isGroup && primaryOther?.email && (
-                <div className="ym-contact-bio">{primaryOther.email}</div>
+              {!isGroup && (
+                <>
+                  <div className="ym-contact-bio">
+                    {primaryOther?.statusMessage || primaryOther?.email}
+                  </div>
+
+                  {/* Earned Badges */}
+                  <div className="ym-badge-row">
+                    {otherBadges.map((bId) => {
+                      const b = PROFILE_BADGES.find((x) => x.id === bId);
+                      if (!b) return null;
+                      return (
+                        <span key={b.id} className="ym-profile-badge" title={b.desc}>
+                          {b.icon} {b.label}
+                        </span>
+                      );
+                    })}
+                  </div>
+
+                  <div className="ym-friendship-pill">
+                    💜 Friendship Lv.{friendshipLevel}
+                  </div>
+                </>
               )}
 
               {isGroup && (

@@ -2,8 +2,23 @@ import bcrypt from 'bcrypt';
 import User from '../models/user.js';
 import generateToken from '../utils/generateToken.js';
 
+const formatAuthUser = (user) => ({
+  _id: user._id,
+  name: user.name,
+  email: user.email,
+  avatar: user.avatar,
+  avatarConfig: user.avatarConfig || null,
+  statusMessage: user.statusMessage || 'Vibing on DreamChat',
+  avatarBorder: user.avatarBorder || 'classic',
+  nameplate: user.nameplate || 'classic',
+  profileBackground: user.profileBackground || 'lavender-sky',
+  badges: user.badges || ['early-user', 'convo-starter'],
+  lastSeen: user.lastSeen,
+  createdAt: user.createdAt,
+});
+
 export const registerUser = async (req, res) => {
-  const { name, email, password, avatar } = req.body;
+  const { name, email, password, avatar, avatarConfig } = req.body;
 
   try {
     const existing = await User.findOne({ email });
@@ -18,21 +33,17 @@ export const registerUser = async (req, res) => {
       name,
       email,
       password: hashed,
-      avatar,
+      avatar: avatar || '',
+      avatarConfig: avatarConfig || null,
     });
 
     user.lastSeen = new Date();
-    user.save().catch(err => console.error('Failed to update lastSeen:', err));
+    user.save().catch((err) => console.error('Failed to update lastSeen:', err));
 
     const token = generateToken(user._id);
 
     res.json({
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        avatar: user.avatar,
-      },
+      user: formatAuthUser(user),
       token,
     });
   } catch (error) {
@@ -53,18 +64,12 @@ export const loginUser = async (req, res) => {
       return res.status(400).json({ message: 'Invalid credentials' });
 
     user.lastSeen = new Date();
-    user.save().catch(err => console.error('Failed to update lastSeen:', err));
+    user.save().catch((err) => console.error('Failed to update lastSeen:', err));
 
     const token = generateToken(user._id);
 
     res.json({
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        avatar: user.avatar,
-        lastSeen: user.lastSeen,
-      },
+      user: formatAuthUser(user),
       token,
     });
   } catch (error) {

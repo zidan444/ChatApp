@@ -5,6 +5,22 @@ import { fetchProfile, updateProfile, logout } from "../store/authSlice";
 import { useNavigate } from "react-router-dom";
 import { playBeepSound, playKeyPressSound } from "../utils/retroAudio";
 import { useY2KTheme } from "../utils/useY2KTheme";
+import PixelAvatar from "../components/avatar/PixelAvatar";
+import AvatarCreatorStudio from "../components/avatar/AvatarCreatorStudio";
+import {
+  DEFAULT_AVATAR_CONFIG,
+  PROFILE_BADGES,
+  getDeterministicAvatarConfig,
+} from "../utils/avatarConfig";
+import "../styles/avatarStudio.css";
+
+const PROFILE_BG_OPTIONS = [
+  { id: "lavender-sky", label: "Lavender Sky" },
+  { id: "pink-dream", label: "Pink Dream" },
+  { id: "midnight-galaxy", label: "Midnight Galaxy" },
+  { id: "sakura-garden", label: "Sakura Garden" },
+  { id: "retro-grid", label: "Retro Grid" },
+];
 
 const ProfilePage = () => {
   const dispatch = useDispatch();
@@ -15,13 +31,18 @@ const ProfilePage = () => {
   const [form, setForm] = useState({
     name: "",
     email: "",
+    statusMessage: "Vibing on DreamChat",
     currentPassword: "",
     newPassword: "",
-    avatar: "",
+    avatarConfig: DEFAULT_AVATAR_CONFIG,
+    avatarBorder: "classic",
+    nameplate: "classic",
+    profileBackground: "lavender-sky",
+    badges: ["early-user", "convo-starter"],
   });
 
   const [successMsg, setSuccessMsg] = useState("");
-  const [avatarPreview, setAvatarPreview] = useState(null);
+  const [showStudio, setShowStudio] = useState(false);
 
   useEffect(() => {
     if (!token) {
@@ -35,9 +56,17 @@ const ProfilePage = () => {
         ...f,
         name: user.name || "",
         email: user.email || "",
-        avatar: user.avatar || "",
+        statusMessage: user.statusMessage || "Vibing on DreamChat",
+        avatarConfig:
+          user.avatarConfig || getDeterministicAvatarConfig(user._id || user.name),
+        avatarBorder: user.avatarBorder || "classic",
+        nameplate: user.nameplate || "classic",
+        profileBackground: user.profileBackground || "lavender-sky",
+        badges:
+          Array.isArray(user.badges) && user.badges.length > 0
+            ? user.badges
+            : ["early-user", "convo-starter"],
       }));
-      setAvatarPreview(user.avatar || null);
     }
   }, [token, user, dispatch, navigate]);
 
@@ -47,18 +76,40 @@ const ProfilePage = () => {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleAvatarChange = (e) => {
-    playBeepSound(1000);
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleSaveAvatarStudio = async ({
+    avatarConfig,
+    avatarBorder,
+    nameplate,
+    badges,
+  }) => {
+    setSuccessMsg("");
+    const updatedBadges = badges.includes("game-champion")
+      ? badges
+      : [...badges.slice(0, 2), "game-champion"];
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64 = reader.result;
-      setAvatarPreview(base64);
-      setForm((f) => ({ ...f, avatar: base64 }));
+    const payload = {
+      name: form.name,
+      email: form.email,
+      statusMessage: form.statusMessage,
+      avatarConfig,
+      avatarBorder,
+      nameplate,
+      profileBackground: form.profileBackground,
+      badges: updatedBadges,
     };
-    reader.readAsDataURL(file);
+
+    const result = await dispatch(updateProfile(payload));
+    if (updateProfile.fulfilled.match(result)) {
+      setForm((f) => ({
+        ...f,
+        avatarConfig,
+        avatarBorder,
+        nameplate,
+        badges: updatedBadges,
+      }));
+      setShowStudio(false);
+      setSuccessMsg("Pixel avatar & decorations saved!");
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -69,7 +120,12 @@ const ProfilePage = () => {
     const payload = {
       name: form.name,
       email: form.email,
-      avatar: form.avatar,
+      statusMessage: form.statusMessage,
+      avatarConfig: form.avatarConfig,
+      avatarBorder: form.avatarBorder,
+      nameplate: form.nameplate,
+      profileBackground: form.profileBackground,
+      badges: form.badges,
     };
 
     if (form.currentPassword && form.newPassword) {
@@ -89,12 +145,10 @@ const ProfilePage = () => {
     }
   };
 
-  const initials = (form.name || user?.name || "U")
-    .trim()
-    .split(" ")
-    .map((n) => n[0]?.toUpperCase())
-    .join("")
-    .slice(0, 2);
+  const nameplateClass =
+    form.nameplate && form.nameplate !== "classic"
+      ? `ym-nameplate-${form.nameplate}`
+      : "";
 
   return (
     <div className={`profile-root ${isDark ? "profile-dark" : ""}`}>
@@ -150,199 +204,263 @@ const ProfilePage = () => {
             </button>
           </div>
 
-          {/* Profile Header */}
-          <div className="profile-hero-row">
-            <div style={{ position: "relative" }}>
-              <div
-                className="avatar-hex"
-                style={{
-                  width: "84px",
-                  height: "84px",
-                  border: "2.5px solid #29233A",
-                  boxShadow: "3px 3px 0 #29233A",
-                  background: "#FFF0D6",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "28px",
-                  fontFamily: "var(--font-mono)",
-                  fontWeight: 700,
-                  color: "#29233A",
-                  overflow: "hidden"
-                }}
-              >
-                {avatarPreview ? (
-                  <img
-                    src={avatarPreview}
-                    alt="Avatar Preview"
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                  />
-                ) : (
-                  initials
-                )}
-              </div>
-              <label
-                htmlFor="avatarUpload"
-                style={{
-                  position: "absolute",
-                  bottom: "-6px",
-                  right: "-6px",
-                  background: "#F7C4DE",
-                  border: "2px solid #29233A",
-                  borderRadius: "6px",
-                  color: "#29233A",
-                  fontSize: "10px",
-                  fontFamily: "var(--font-mono)",
-                  fontWeight: 700,
-                  padding: "2px 7px",
-                  cursor: "pointer",
-                  boxShadow: "2px 2px 0 #29233A"
-                }}
-              >
-                EDIT
-              </label>
-              <input
-                id="avatarUpload"
-                type="file"
-                accept="image/*"
-                style={{ display: "none" }}
-                onChange={handleAvatarChange}
+          {/* Rich Profile Showcase Header */}
+          <div
+            className="profile-hero-row"
+            style={{
+              padding: "16px",
+              borderRadius: "12px",
+              border: "2px solid currentColor",
+              background:
+                form.profileBackground === "pink-dream"
+                  ? "linear-gradient(135deg, rgba(248,209,228,0.45), rgba(248,193,141,0.35))"
+                  : form.profileBackground === "midnight-galaxy"
+                  ? "linear-gradient(135deg, rgba(39,57,112,0.5), rgba(81,40,92,0.5))"
+                  : form.profileBackground === "sakura-garden"
+                  ? "linear-gradient(135deg, rgba(255,224,240,0.5), rgba(255,243,229,0.4))"
+                  : "linear-gradient(135deg, rgba(213,201,250,0.4), rgba(245,197,226,0.35))",
+            }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
+              <PixelAvatar
+                config={form.avatarConfig}
+                seed={user?._id || form.name}
+                borderStyle={form.avatarBorder}
+                size={96}
               />
+              <button
+                type="button"
+                className="btn-primary"
+                style={{ fontSize: "11px", padding: "6px 12px" }}
+                onClick={() => {
+                  playBeepSound(1100);
+                  setShowStudio(true);
+                }}
+              >
+                Customize Avatar
+              </button>
             </div>
 
-            <div>
-              <h2 className="profile-display-name">
-                {form.name || "User Profile"}
-              </h2>
-              <p className="profile-id-line">
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                <h2
+                  className={`profile-display-name ${nameplateClass}`}
+                  style={{ display: "inline-block" }}
+                >
+                  {form.name || "User Profile"}
+                </h2>
+              </div>
+
+              <p className="profile-id-line" style={{ marginTop: "6px" }}>
+                {form.statusMessage || "Vibing on DreamChat"}
+              </p>
+
+              <p className="profile-sub-line">
                 DREAMCHAT ID: {user?._id || "USER_01"}
               </p>
-              <p className="profile-sub-line">
-                PASTEL OS v3.84 // ACCOUNT SETTINGS
-              </p>
+
+              {/* Earned Badges */}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "10px" }}>
+                {(form.badges || []).map((bId) => {
+                  const badge = PROFILE_BADGES.find((b) => b.id === bId);
+                  if (!badge) return null;
+                  return (
+                    <span
+                      key={badge.id}
+                      style={{
+                        fontSize: "10.5px",
+                        fontWeight: 700,
+                        padding: "3px 8px",
+                        borderRadius: "999px",
+                        border: "1.5px solid currentColor",
+                        background: "rgba(255,255,255,0.28)",
+                      }}
+                    >
+                      {badge.icon} {badge.label}
+                    </span>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
           {/* Status Alerts */}
           {error && (
-            <div style={{
-              background: "#FFE4EE",
-              border: "2px solid #29233A",
-              borderRadius: "6px",
-              color: "#8E1A4A",
-              padding: "10px 14px",
-              fontFamily: "var(--font-mono)",
-              fontSize: "12px",
-              marginBottom: "16px",
-              boxShadow: "3px 3px 0 #29233A"
-            }}>
+            <div
+              style={{
+                background: "#FFE4EE",
+                border: "2px solid #29233A",
+                borderRadius: "6px",
+                color: "#8E1A4A",
+                padding: "10px 14px",
+                fontFamily: "var(--font-mono)",
+                fontSize: "12px",
+                marginBottom: "16px",
+                boxShadow: "3px 3px 0 #29233A",
+              }}
+            >
               ALERT: {error}
             </div>
           )}
 
           {successMsg && (
-            <div style={{
-              background: "#DDFBE8",
-              border: "2px solid #29233A",
-              borderRadius: "6px",
-              color: "#15683D",
-              padding: "10px 14px",
-              fontFamily: "var(--font-mono)",
-              fontSize: "12px",
-              marginBottom: "16px",
-              boxShadow: "3px 3px 0 #29233A"
-            }}>
+            <div
+              style={{
+                background: "#DDFBE8",
+                border: "2px solid #29233A",
+                borderRadius: "6px",
+                color: "#15683D",
+                padding: "10px 14px",
+                fontFamily: "var(--font-mono)",
+                fontSize: "12px",
+                marginBottom: "16px",
+                boxShadow: "3px 3px 0 #29233A",
+              }}
+            >
               ✓ {successMsg}
             </div>
           )}
 
-        {/* Update Form */}
-        <form onSubmit={handleSubmit} className="auth-form">
-          <div className="auth-field">
-            <label htmlFor="name">Display Name</label>
-            <div className="auth-input-wrapper">
-              <span className="auth-input-icon">👤</span>
-              <input
-                id="name"
-                type="text"
-                name="name"
-                value={form.name}
-                onChange={handleChange}
-                required
-              />
-            </div>
-          </div>
-
-          <div className="auth-field">
-            <label htmlFor="email">Email Address</label>
-            <div className="auth-input-wrapper">
-              <span className="auth-input-icon">✉</span>
-              <input
-                id="email"
-                type="email"
-                name="email"
-                value={form.email}
-                onChange={handleChange}
-                required
-              />
-            </div>
-          </div>
-
-          <div style={{
-            borderTop: "1px dashed var(--panel-border)",
-            paddingTop: "16px",
-            marginTop: "10px"
-          }}>
-            <p className="profile-section-label">
-              Change Password (Optional)
-            </p>
-
-            <div className="profile-password-grid">
-              <div className="auth-field">
-                <label htmlFor="currentPassword">Current Password</label>
-                <div className="auth-input-wrapper">
-                  <span className="auth-input-icon">🔑</span>
-                  <input
-                    id="currentPassword"
-                    type="password"
-                    name="currentPassword"
-                    placeholder="••••••••"
-                    value={form.currentPassword}
-                    onChange={handleChange}
-                  />
-                </div>
-              </div>
-
-              <div className="auth-field">
-                <label htmlFor="newPassword">New Password</label>
-                <div className="auth-input-wrapper">
-                  <span className="auth-input-icon">🔒</span>
-                  <input
-                    id="newPassword"
-                    type="password"
-                    name="newPassword"
-                    placeholder="••••••••"
-                    value={form.newPassword}
-                    onChange={handleChange}
-                  />
-                </div>
+          {/* Update Form */}
+          <form onSubmit={handleSubmit} className="auth-form">
+            <div className="auth-field">
+              <label htmlFor="name">Display Name</label>
+              <div className="auth-input-wrapper">
+                <span className="auth-input-icon">👤</span>
+                <input
+                  id="name"
+                  type="text"
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  required
+                />
               </div>
             </div>
-          </div>
 
-          <div style={{ marginTop: "24px", textAlign: "right" }}>
-            <button
-              type="submit"
-              className="auth-primary-btn"
-              disabled={loading}
-              style={{ width: "auto", padding: "12px 28px" }}
+            <div className="auth-field">
+              <label htmlFor="statusMessage">Custom Status Message</label>
+              <div className="auth-input-wrapper">
+                <span className="auth-input-icon">💬</span>
+                <input
+                  id="statusMessage"
+                  type="text"
+                  name="statusMessage"
+                  placeholder="Vibing on DreamChat..."
+                  maxLength={120}
+                  value={form.statusMessage}
+                  onChange={handleChange}
+                />
+              </div>
+            </div>
+
+            <div className="auth-field">
+              <label htmlFor="email">Email Address</label>
+              <div className="auth-input-wrapper">
+                <span className="auth-input-icon">✉</span>
+                <input
+                  id="email"
+                  type="email"
+                  name="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="auth-field">
+              <label>Profile Background</label>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                {PROFILE_BG_OPTIONS.map((bg) => (
+                  <button
+                    key={bg.id}
+                    type="button"
+                    className={`btn-secondary ${
+                      form.profileBackground === bg.id ? "btn-primary" : ""
+                    }`}
+                    style={{ padding: "6px 11px", fontSize: "11px" }}
+                    onClick={() => {
+                      playBeepSound(980);
+                      setForm((f) => ({ ...f, profileBackground: bg.id }));
+                    }}
+                  >
+                    {bg.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div
+              style={{
+                borderTop: "1px dashed var(--panel-border)",
+                paddingTop: "16px",
+                marginTop: "10px",
+              }}
             >
-              {loading ? "Saving Profile..." : "Save Changes"}
-            </button>
-          </div>
+              <p className="profile-section-label">
+                Change Password (Optional)
+              </p>
+
+              <div className="profile-password-grid">
+                <div className="auth-field">
+                  <label htmlFor="currentPassword">Current Password</label>
+                  <div className="auth-input-wrapper">
+                    <span className="auth-input-icon">🔑</span>
+                    <input
+                      id="currentPassword"
+                      type="password"
+                      name="currentPassword"
+                      placeholder="••••••••"
+                      value={form.currentPassword}
+                      onChange={handleChange}
+                    />
+                  </div>
+                </div>
+
+                <div className="auth-field">
+                  <label htmlFor="newPassword">New Password</label>
+                  <div className="auth-input-wrapper">
+                    <span className="auth-input-icon">🔒</span>
+                    <input
+                      id="newPassword"
+                      type="password"
+                      name="newPassword"
+                      placeholder="••••••••"
+                      value={form.newPassword}
+                      onChange={handleChange}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ marginTop: "24px", textAlign: "right" }}>
+              <button
+                type="submit"
+                className="auth-primary-btn"
+                disabled={loading}
+                style={{ width: "auto", padding: "12px 28px" }}
+              >
+                {loading ? "Saving Profile..." : "Save Changes"}
+              </button>
+            </div>
           </form>
         </div>
       </div>
+
+      {/* Interactive Pixel Avatar Studio Modal */}
+      {showStudio && (
+        <AvatarCreatorStudio
+          initialConfig={form.avatarConfig}
+          initialBorder={form.avatarBorder}
+          initialNameplate={form.nameplate}
+          initialBadges={form.badges}
+          saving={loading}
+          onSave={handleSaveAvatarStudio}
+          onClose={() => setShowStudio(false)}
+        />
+      )}
     </div>
   );
 };

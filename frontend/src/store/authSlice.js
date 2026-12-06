@@ -3,7 +3,6 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import { API_BASE_URL } from "../config";
 
-
 export const updateLastSeen = createAsyncThunk(
   "auth/updateLastSeen",
   async (_, { getState, rejectWithValue }) => {
@@ -37,11 +36,11 @@ export const fetchProfile = createAsyncThunk(
       return rejectWithValue("Failed to fetch profile");
     }
   }
-);  
+);
 
 export const updateProfile = createAsyncThunk(
   "auth/updateProfile",
-  async (payload , { getState, rejectWithValue }) => {
+  async (payload, { getState, rejectWithValue }) => {
     const token = getState().auth.token;
     if (!token) return rejectWithValue("No token");
     try {
@@ -53,8 +52,7 @@ export const updateProfile = createAsyncThunk(
       return rejectWithValue("Failed to update profile");
     }
   }
-)
-
+);
 
 const userInfoFromStorage = (() => {
   try {
@@ -74,12 +72,13 @@ const initialState = {
 
 export const registerUser = createAsyncThunk(
   "auth/registerUser",
-  async ({ name, email, password }, { rejectWithValue }) => {
+  async ({ name, email, password, avatarConfig }, { rejectWithValue }) => {
     try {
       const { data } = await axios.post(`${API_BASE_URL}/api/auth/register`, {
         name,
         email,
         password,
+        avatarConfig,
       });
       return data;
     } catch (err) {
@@ -118,7 +117,6 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // REGISTER
       .addCase(registerUser.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -133,8 +131,6 @@ const authSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-
-      // LOGIN
       .addCase(loginUser.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -149,8 +145,6 @@ const authSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-
-      // FETCH PROFILE
       .addCase(fetchProfile.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -169,8 +163,6 @@ const authSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-
-      // UPDATE PROFILE
       .addCase(updateProfile.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -194,4 +186,3 @@ const authSlice = createSlice({
 
 export const { logout } = authSlice.actions;
 export default authSlice.reducer;
-

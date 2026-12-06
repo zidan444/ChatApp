@@ -17,10 +17,13 @@ export const createMessage = async (req, res) => {
     });
 
     const fullMessage = await Message.findById(message._id)
-      .populate('sender', 'name email avatar')
+      .populate('sender', 'name email avatar avatarConfig avatarBorder nameplate badges')
       .populate({
         path: 'chat',
-        populate: { path: 'participants', select: 'name email avatar' },
+        populate: {
+          path: 'participants',
+          select: 'name email avatar avatarConfig statusMessage avatarBorder nameplate profileBackground badges lastSeen',
+        },
       });
 
     await Chat.findByIdAndUpdate(chatId, {
@@ -48,7 +51,7 @@ export const getMessagesForChat = async (req, res) => {
 
   try {
     const messages = await Message.find({ chat: chatId })
-      .populate('sender', 'name email avatar')
+      .populate('sender', 'name email avatar avatarConfig avatarBorder nameplate badges')
       .sort({ createdAt: 1 });
 
     res.json(messages);

@@ -1895,3 +1895,206 @@
     display: none;
   }
 }
+
+/* ==========================================================================
+   MESSAGE AVATARS, PROFILE BADGES, NAMEPLATES & PER-CHAT CUSTOM THEMES
+   ========================================================================== */
+.ym-msg-bubble-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  max-width: 100%;
+}
+
+.ym-msg-avatar-slot {
+  width: 28px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+}
+
+.ym-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.ym-profile-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--ym-pill-bg);
+  border: 1.5px solid var(--ym-border);
+  color: var(--ym-text);
+}
+
+.ym-friendship-pill {
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(244, 142, 196, 0.25), rgba(185, 160, 255, 0.28));
+  border: 1.5px solid var(--ym-border);
+  color: var(--ym-text);
+}
+
+/* Decorative Nameplates */
+.ym-nameplate-pastel-ribbon {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F8D1E4 0%, #D5C9FA 100%);
+  border: 1.5px solid var(--ym-border);
+  color: #30243D !important;
+}
+
+.ym-nameplate-sakura-petals {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FFE0F0 0%, #FFF0D6 100%);
+  border: 1.5px solid #C22E78;
+  color: #7D1138 !important;
+}
+
+.ym-nameplate-midnight-neon {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #273970 0%, #51285C 100%);
+  border: 1.5px solid #B9A0FF;
+  color: #F5ECFF !important;
+}
+
+.ym-nameplate-gold-star {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FFF0CE 0%, #F9D58C 100%);
+  border: 1.5px solid #30243D;
+  color: #30243D !important;
+}
+
+/* Conversation Theme Picker Modal Grid */
+.ym-theme-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .ym-theme-picker-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.ym-theme-option {
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--ym-surface);
+  border: 2px solid var(--ym-border);
+  box-shadow: var(--ym-shadow-sm);
+  color: var(--ym-text);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.ym-theme-option:hover {
+  transform: translateY(-2px);
+  background: var(--ym-surface-hover);
+}
+
+.ym-theme-option.active {
+  background: var(--ym-active-row);
+  box-shadow: var(--ym-shadow-md);
+}
+
+.ym-theme-swatch {
+  width: 100%;
+  height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid var(--ym-border);
+  margin-bottom: 4px;
+}
+
+.ym-theme-option-name {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ym-theme-option-desc {
+  font-size: 9.5px;
+  color: var(--ym-text-secondary);
+}
+
+/* Per-Conversation Custom Chat Themes (Scoped ONLY to .ym-messages-stage) */
+.ym-custom-theme-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ym-theme-top-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  opacity: 0.78;
+}
+
+.ym-theme-bottom-svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 110px;
+  opacity: 0.85;
+}
+
+.ym-messages-stage.ym-chat-theme-pink-dream {
+  background: linear-gradient(160deg, #FFD6EA 0%, #FBBCE0 55%, #FAD5B4 100%);
+}
+
+.ym-messages-stage.ym-chat-theme-lavender-sky {
+  background: linear-gradient(160deg, #D9C5FA 0%, #C3AEFA 50%, #EFE2FF 100%);
+}
+
+.ym-messages-stage.ym-chat-theme-midnight-galaxy {
+  background-color: #1A1638;
+  background-image:
+    radial-gradient(rgba(245, 236, 255, 0.3) 1.5px, transparent 1.5px),
+    linear-gradient(160deg, #171430 0%, #2C1E52 55%, #46235C 100%);
+  background-size: 38px 38px, 100% 100%;
+}
+
+.ym-messages-stage.ym-chat-theme-sakura-garden {
+  background: linear-gradient(160deg, #FFE8F3 0%, #FAD1E6 55%, #FFF4EA 100%);
+}
+
+.ym-messages-stage.ym-chat-theme-retro-computer {
+  background-color: #CBD7FF;
+  background-image:
+    linear-gradient(to right, rgba(48, 36, 61, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(48, 36, 61, 0.1) 1px, transparent 1px),
+    linear-gradient(160deg, #C7D7FF 0%, #E4D2FF 55%, #FFF0D6 100%);
+  background-size: 20px 20px, 20px 20px, 100% 100%;
+}
+
+.ym-messages-stage.ym-chat-theme-snowy-mountains {
+  background: linear-gradient(160deg, #1F264D 0%, #372E63 55%, #55427E 100%);
+}
+
+.ym-messages-stage.ym-chat-theme-summer-paradise {
+  background: linear-gradient(175deg, #A9D8FA 0%, #D9F0FF 55%, #D7F8C8 100%);
+}
+
+.ym-messages-stage.ym-chat-theme-ocean-dreams {
+  background: linear-gradient(175deg, #A9D4FA 0%, #B8ECFA 55%, #84BDF5 100%);
+}

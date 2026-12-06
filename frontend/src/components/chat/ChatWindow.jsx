@@ -2,6 +2,8 @@ import React, { useRef, useState, useEffect } from "react";
 import { UserAvatar } from "./LeftSidebar";
 import { formatMessageTime, formatMessageDate } from "../../utils/dateFormat";
 import ChatSkyDecorations from "./ChatSkyDecorations";
+import ChatThemeBackdrop from "./ChatThemeBackdrop";
+import { CHAT_THEMES } from "../../utils/chatThemes";
 
 const QUICK_EMOJIS = ["😊", "👍", "✨", "❤️", "🔥", "🎉", "🎧", "💻", "🌙", "☕", "😎", "🚀"];
 const REACTION_EMOJIS = ["👍", "❤️", "😂", "✨", "🔥"];
@@ -42,11 +44,13 @@ const ChatWindow = ({
   reactionsMap,
   onAddReaction,
   messagesEndRef,
+  onSelectChatTheme,
   getChatTitleAndUser,
   getEntityId,
 }) => {
   const [showEmojiTray, setShowEmojiTray] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const [showThemeModal, setShowThemeModal] = useState(false);
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
   const moreMenuRef = useRef(null);
@@ -142,6 +146,10 @@ const ChatWindow = ({
               >
                 <UserAvatar
                   src={isGroup ? selectedChat.avatar : chatInfo?.primaryOther?.avatar}
+                  avatarConfig={chatInfo?.primaryOther?.avatarConfig}
+                  seed={getEntityId(chatInfo?.primaryOther) || headerTitle}
+                  borderStyle={chatInfo?.primaryOther?.avatarBorder}
+                  isGroup={isGroup}
                   fallback={headerTitle}
                   size={40}
                 />
@@ -265,6 +273,15 @@ const ChatWindow = ({
                     </button>
                     <button
                       type="button"
+                      onClick={() => {
+                        setShowMoreMenu(false);
+                        setShowThemeModal(true);
+                      }}
+                    >
+                      Chat Theme
+                    </button>
+                    <button
+                      type="button"
                       onClick={onToggleSfx}
                       style={{
                         display: "flex",
@@ -337,10 +354,17 @@ const ChatWindow = ({
         </div>
       )}
 
-      {/* Main Chat Canvas (Static Background) */}
+      {/* Main Chat Canvas (Preserves app theme; optional per-chat theme scopes only inside .ym-messages-stage) */}
       <div className="ym-canvas-wrap">
-        <div className="ym-messages-stage">
+        <div
+          className={`ym-messages-stage ${
+            selectedChat?.chatTheme && selectedChat.chatTheme !== "default"
+              ? `ym-chat-theme-${selectedChat.chatTheme}`
+              : ""
+          }`}
+        >
           <ChatSkyDecorations isDark={isDark} />
+          <ChatThemeBackdrop themeId={selectedChat?.chatTheme} />
 
           {selectedChat ? (
             <div className="ym-messages-scroll">
@@ -393,7 +417,21 @@ const ChatWindow = ({
                           ))}
                         </div>
 
-                        <div className="ym-bubble">
+                        <div className="ym-msg-bubble-row">
+                          {!isOwn && (
+                            <div className="ym-msg-avatar-slot">
+                              {!sameSender || showDatePill ? (
+                                <UserAvatar
+                                  avatarConfig={msg.sender?.avatarConfig}
+                                  seed={senderId || msg.sender?.name}
+                                  borderStyle={msg.sender?.avatarBorder}
+                                  fallback={msg.sender?.name}
+                                  size={28}
+                                />
+                              ) : null}
+                            </div>
+                          )}
+                          <div className="ym-bubble">
                           {Array.isArray(msg.attachments) &&
                             msg.attachments.map((att, aIdx) =>
                               isImageAttachment(att) ? (
@@ -432,6 +470,7 @@ const ChatWindow = ({
                               <span style={{ color: "var(--ym-accent-blue)" }}>✓✓</span>
                             )}
                           </span>
+                          </div>
                         </div>
 
                         {reactions.length > 0 && (
@@ -614,6 +653,62 @@ const ChatWindow = ({
             </div>
         )}
       </div>
+
+      {/* PER-CONVERSATION CUSTOM CHAT THEME MODAL */}
+      {showThemeModal && selectedChat && (
+        <div className="modal-backdrop" onClick={() => setShowThemeModal(false)}>
+          <div
+            className="modal-card"
+            style={{ maxWidth: 540 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 8,
+              }}
+            >
+              <h3 className="modal-title">Conversation Theme</h3>
+              <button
+                type="button"
+                className="ym-icon-btn"
+                onClick={() => setShowThemeModal(false)}
+              >
+                ×
+              </button>
+            </div>
+            <p className="modal-subtitle" style={{ marginBottom: 14 }}>
+              Customize this chat&apos;s backdrop without changing the rest of DreamChat
+            </p>
+
+            <div className="ym-theme-picker-grid">
+              {CHAT_THEMES.map((t) => {
+                const active = (selectedChat.chatTheme || "default") === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={`ym-theme-option ${active ? "active" : ""}`}
+                    onClick={() => {
+                      onSelectChatTheme(t.id);
+                      setShowThemeModal(false);
+                    }}
+                  >
+                    <span
+                      className="ym-theme-swatch"
+                      style={{ background: t.swatch }}
+                    />
+                    <span className="ym-theme-option-name">{t.name}</span>
+                    <span className="ym-theme-option-desc">{t.desc}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 };

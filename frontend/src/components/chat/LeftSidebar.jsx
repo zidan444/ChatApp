@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { formatMessageTime } from "../../utils/dateFormat";
+import PixelAvatar from "../avatar/PixelAvatar";
+import "../../styles/avatarStudio.css";
 
 const PixelHeartLogo = () => (
   <svg
@@ -46,22 +48,42 @@ const PixelHeartLogo = () => (
   </svg>
 );
 
-export const UserAvatar = ({ src, fallback, size = 38 }) => (
-  <div
-    className="ym-avatar"
-    style={{
-      width: size,
-      height: size,
-      fontSize: Math.max(12, Math.round(size * 0.38)),
-    }}
-  >
-    {src ? (
-      <img src={src} alt={fallback || "Avatar"} />
-    ) : (
-      <span>{(fallback || "?").charAt(0).toUpperCase()}</span>
-    )}
-  </div>
-);
+export const UserAvatar = ({
+  src,
+  fallback,
+  avatarConfig,
+  seed,
+  borderStyle = "classic",
+  isGroup = false,
+  size = 38,
+}) => {
+  if (!isGroup) {
+    return (
+      <PixelAvatar
+        config={avatarConfig}
+        seed={seed || fallback || "dreamchat"}
+        borderStyle={borderStyle}
+        size={size}
+      />
+    );
+  }
+  return (
+    <div
+      className="ym-avatar"
+      style={{
+        width: size,
+        height: size,
+        fontSize: Math.max(12, Math.round(size * 0.38)),
+      }}
+    >
+      {src ? (
+        <img src={src} alt={fallback || "Avatar"} />
+      ) : (
+        <span>{(fallback || "?").charAt(0).toUpperCase()}</span>
+      )}
+    </div>
+  );
+};
 
 const LeftSidebar = ({
   isDark,
@@ -294,7 +316,13 @@ const LeftSidebar = ({
                   onClick={() => onAccessUserChat(u._id)}
                 >
                   <div className="ym-avatar-wrap">
-                    <UserAvatar src={u.avatar} fallback={u.name} size={40} />
+                        <UserAvatar
+                          avatarConfig={u.avatarConfig}
+                          seed={uid || u.name}
+                          borderStyle={u.avatarBorder}
+                          fallback={u.name}
+                          size={40}
+                        />
                     {isOnline && <span className="ym-online-dot" />}
                   </div>
                   <div className="ym-convo-body">
@@ -339,6 +367,10 @@ const LeftSidebar = ({
                   <div className="ym-avatar-wrap">
                     <UserAvatar
                       src={isGroup ? chat.avatar : primaryOther?.avatar}
+                      avatarConfig={primaryOther?.avatarConfig}
+                      seed={getEntityId(primaryOther) || displayTitle}
+                      borderStyle={primaryOther?.avatarBorder}
+                      isGroup={isGroup}
                       fallback={displayTitle}
                       size={40}
                     />
@@ -381,7 +413,13 @@ const LeftSidebar = ({
                       onClick={() => onAccessUserChat(u._id)}
                     >
                       <div className="ym-avatar-wrap">
-                        <UserAvatar src={u.avatar} fallback={u.name} size={40} />
+                            <UserAvatar
+                          avatarConfig={u.avatarConfig}
+                          seed={uid || u.name}
+                          borderStyle={u.avatarBorder}
+                          fallback={u.name}
+                          size={40}
+                        />
                         {isOnline && <span className="ym-online-dot" />}
                       </div>
                       <div className="ym-convo-body">
@@ -420,7 +458,13 @@ const LeftSidebar = ({
       <div ref={settingsRef} className="ym-sidebar-footer" style={{ position: "relative" }}>
         <div className="ym-footer-user" onClick={onOpenProfile} title="Open Profile">
           <div className="ym-avatar-wrap">
-            <UserAvatar src={user?.avatar} fallback={user?.name} size={36} />
+            <UserAvatar
+              avatarConfig={user?.avatarConfig}
+              seed={currentUserId || user?.name}
+              borderStyle={user?.avatarBorder}
+              fallback={user?.name}
+              size={36}
+            />
             <span className="ym-online-dot" />
           </div>
           <div className="ym-footer-meta">

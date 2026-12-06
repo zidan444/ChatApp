@@ -1,6 +1,9 @@
 import Chat from "../models/chat.js";
 import Message from "../models/message.js";
 
+const USER_SELECT =
+  "name email avatar avatarConfig statusMessage avatarBorder nameplate profileBackground badges lastSeen";
+
 // 1-1 chat
 export const accessChat = async (req, res) => {
   const userId = req.user._id;
@@ -15,10 +18,10 @@ export const accessChat = async (req, res) => {
       isGroup: false,
       participants: { $all: [userId, otherUserId] },
     })
-      .populate("participants", "name email avatar lastSeen")
+      .populate("participants", USER_SELECT)
       .populate({
         path: "latestMessage",
-        populate: { path: "sender", select: "name email avatar" },
+        populate: { path: "sender", select: USER_SELECT },
       });
 
     if (chat) {
@@ -31,10 +34,7 @@ export const accessChat = async (req, res) => {
     };
 
     chat = await Chat.create(chatData);
-    chat = await Chat.findById(chat._id).populate(
-      "participants",
-      "name email avatar lastSeen"
-    );
+    chat = await Chat.findById(chat._id).populate("participants", USER_SELECT);
 
     res.status(201).json(chat);
   } catch (error) {
@@ -49,12 +49,12 @@ export const getChatsForUser = async (req, res) => {
 
   try {
     const chats = await Chat.find({ participants: userId })
-      .populate("participants", "name email avatar lastSeen")
-      .populate("groupAdmin", "name email avatar")
-      .populate("admins", "name email avatar")
+      .populate("participants", USER_SELECT)
+      .populate("groupAdmin", USER_SELECT)
+      .populate("admins", USER_SELECT)
       .populate({
         path: "latestMessage",
-        populate: { path: "sender", select: "name email avatar" },
+        populate: { path: "sender", select: USER_SELECT },
       })
       .sort({ updatedAt: -1 });
 
@@ -104,12 +104,12 @@ export const createGroupChat = async (req, res) => {
     });
 
     const fullChat = await Chat.findById(groupChat._id)
-      .populate("participants", "name email avatar lastSeen")
-      .populate("groupAdmin", "name email avatar")
-      .populate("admins", "name email avatar")
+      .populate("participants", USER_SELECT)
+      .populate("groupAdmin", USER_SELECT)
+      .populate("admins", USER_SELECT)
       .populate({
         path: "latestMessage",
-        populate: { path: "sender", select: "name email avatar" },
+        populate: { path: "sender", select: USER_SELECT },
       });
 
     return res.status(201).json(fullChat);
@@ -145,11 +145,11 @@ export const renameGroup = async (req, res) => {
     await chat.save();
 
     const updated = await Chat.findById(chatId)
-      .populate("participants", "name email avatar lastSeen")
-      .populate("groupAdmin", "name email avatar")
+      .populate("participants", USER_SELECT)
+      .populate("groupAdmin", USER_SELECT)
       .populate({
         path: "latestMessage",
-        populate: { path: "sender", select: "name email avatar" },
+        populate: { path: "sender", select: USER_SELECT },
       });
 
     res.json(updated);
@@ -187,12 +187,12 @@ export const addToGroup = async (req, res) => {
     }
 
     const fullChat = await Chat.findById(chatId)
-      .populate("participants", "name email avatar lastSeen")
-      .populate("groupAdmin", "name email avatar")
-      .populate("admins", "name email avatar")
+      .populate("participants", USER_SELECT)
+      .populate("groupAdmin", USER_SELECT)
+      .populate("admins", USER_SELECT)
       .populate({
         path: "latestMessage",
-        populate: { path: "sender", select: "name email avatar" },
+        populate: { path: "sender", select: USER_SELECT },
       });
 
     res.json(fullChat);
@@ -230,12 +230,12 @@ export const removeFromGroup = async (req, res) => {
     await chat.save();
 
     const updated = await Chat.findById(chatId)
-      .populate("participants", "name email avatar lastSeen")
-      .populate("groupAdmin", "name email avatar")
-      .populate("admins", "name email avatar")
+      .populate("participants", USER_SELECT)
+      .populate("groupAdmin", USER_SELECT)
+      .populate("admins", USER_SELECT)
       .populate({
         path: "latestMessage",
-        populate: { path: "sender", select: "name email avatar" },
+        populate: { path: "sender", select: USER_SELECT },
       });
 
     res.json(updated);
@@ -281,12 +281,12 @@ export const updateMember = async (req, res) => {
       },
       { new: true } // Return the updated document
     )
-      .populate("participants", "name email avatar lastSeen")
-      .populate("groupAdmin", "name email avatar")
-      .populate("admins", "name email avatar")
+      .populate("participants", USER_SELECT)
+      .populate("groupAdmin", USER_SELECT)
+      .populate("admins", USER_SELECT)
       .populate({
         path: "latestMessage",
-        populate: { path: "sender", select: "name email avatar" },
+        populate: { path: "sender", select: USER_SELECT },
       });
 
     if (!updatedChat) {
@@ -320,12 +320,12 @@ export const updateGroupAvatar = async (req, res) => {
     chat.avatar = avatar;
     await chat.save();
     const updated = await Chat.findById(chatId)
-      .populate("participants", "name email avatar lastSeen")
-      .populate("groupAdmin", "name email avatar")
-      .populate("admins", "name email avatar")
+      .populate("participants", USER_SELECT)
+      .populate("groupAdmin", USER_SELECT)
+      .populate("admins", USER_SELECT)
       .populate({
         path: "latestMessage",
-        populate: { path: "sender", select: "name email avatar" },
+        populate: { path: "sender", select: USER_SELECT },
       });
     return res.json(updated);
   } catch (error) {
@@ -361,12 +361,12 @@ export const leaveGroup = async (req, res) => {
     }
     await chat.save();
     const updated = await Chat.findById(chatId)
-      .populate("participants", "name email avatar lastSeen")
-      .populate("groupAdmin", "name email avatar")
-      .populate("admins", "name email avatar")
+      .populate("participants", USER_SELECT)
+      .populate("groupAdmin", USER_SELECT)
+      .populate("admins", USER_SELECT)
       .populate({
         path: "latestMessage",
-        populate: { path: "sender", select: "name email avatar" },
+        populate: { path: "sender", select: USER_SELECT },
       });
     return res.json(updated);
   } catch (error) {
@@ -426,16 +426,58 @@ export const addAdminToGroup = async (req, res) => {
       await chat.save();
     }
     const updated = await Chat.findById(chatId)
-      .populate("participants", "name email avatar lastSeen")
-      .populate("groupAdmin", "name email avatar")
-      .populate("admins", "name email avatar")
+      .populate("participants", USER_SELECT)
+      .populate("groupAdmin", USER_SELECT)
+      .populate("admins", USER_SELECT)
       .populate({
         path: "latestMessage",
-        populate: { path: "sender", select: "name email avatar" },
+        populate: { path: "sender", select: USER_SELECT },
       });
     return res.json(updated);
   } catch (error) {
     console.error("Add admin to group error:", error);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+
+export const updateChatTheme = async (req, res) => {
+  const { chatId, chatTheme } = req.body;
+  if (!chatId || typeof chatTheme !== "string") {
+    return res.status(400).json({ message: "chatId and chatTheme are required" });
+  }
+  try {
+    const chat = await Chat.findById(chatId);
+    if (!chat) {
+      return res.status(404).json({ message: "Chat not found" });
+    }
+    const requester = req.user._id.toString();
+    const isMember = (chat.participants || []).some((p) => p.toString() === requester);
+    if (!isMember) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    chat.chatTheme = chatTheme;
+    await chat.save();
+
+    const updated = await Chat.findById(chatId)
+      .populate("participants", USER_SELECT)
+      .populate("groupAdmin", USER_SELECT)
+      .populate("admins", USER_SELECT)
+      .populate({
+        path: "latestMessage",
+        populate: { path: "sender", select: USER_SELECT },
+      });
+
+    const io = req.app.get("io");
+    if (io && updated?.participants) {
+      updated.participants.forEach((participant) => {
+        io.to(participant._id.toString()).emit("chatThemeUpdated", updated);
+      });
+    }
+
+    return res.json(updated);
+  } catch (error) {
+    console.error("Update chat theme error:", error);
     return res.status(500).json({ message: "Server error" });
   }
 };

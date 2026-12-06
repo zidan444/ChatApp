@@ -8,7 +8,9 @@ export const getUsers = async (req, res) => {
     const users = await User.find({
       name: { $regex: q, $options: 'i' },
       _id: { $ne: req.user._id },
-    }).select('name email avatar lastSeen');
+    }).select(
+      'name email avatar avatarConfig statusMessage avatarBorder nameplate profileBackground badges lastSeen'
+    );
 
     res.json(users);
   } catch (error) {
@@ -27,47 +29,71 @@ export const getUserById = async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 };
-  
+
 export const getMe = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id).select("-password");
-    if (!user) return res.status(404).json({ message: "User not found" });
+    const user = await User.findById(req.user._id).select('-password');
+    if (!user) return res.status(404).json({ message: 'User not found' });
 
     res.json(user);
   } catch (err) {
-    console.error("getMe error:", err);
-    res.status(500).json({ message: "Server error" });
+    console.error('getMe error:', err);
+    res.status(500).json({ message: 'Server error' });
   }
 };
 
 export const updateMe = async (req, res) => {
   try {
-    const { name, email, currentPassword, newPassword,avatar } = req.body;
+    const {
+      name,
+      email,
+      currentPassword,
+      newPassword,
+      avatarConfig,
+      statusMessage,
+      avatarBorder,
+      nameplate,
+      profileBackground,
+      badges,
+    } = req.body;
 
-   
-    const user = await User.findById(req.user._id).select("+password");
+    const user = await User.findById(req.user._id).select('+password');
     if (!user) {
-      return res.status(404).json({ message: "User not found" });
+      return res.status(404).json({ message: 'User not found' });
     }
 
-    // update fields
     if (name) user.name = name;
     if (email) user.email = email;
-    if (avatar){
-      user.avatar = avatar
+    if (avatarConfig && typeof avatarConfig === 'object') {
+      user.avatarConfig = avatarConfig;
+      user.markModified('avatarConfig');
+    }
+    if (typeof statusMessage === 'string') {
+      user.statusMessage = statusMessage.slice(0, 120);
+    }
+    if (typeof avatarBorder === 'string') {
+      user.avatarBorder = avatarBorder;
+    }
+    if (typeof nameplate === 'string') {
+      user.nameplate = nameplate;
+    }
+    if (typeof profileBackground === 'string') {
+      user.profileBackground = profileBackground;
+    }
+    if (Array.isArray(badges)) {
+      user.badges = badges;
     }
 
-    // handle password change
     if (currentPassword || newPassword) {
       if (!currentPassword || !newPassword) {
         return res.status(400).json({
-          message: "Both current and new password are required"
+          message: 'Both current and new password are required',
         });
       }
 
       const isMatch = await bcrypt.compare(currentPassword, user.password);
       if (!isMatch) {
-        return res.status(400).json({ message: "Current password is incorrect" });
+        return res.status(400).json({ message: 'Current password is incorrect' });
       }
 
       const salt = await bcrypt.genSalt(10);
@@ -75,22 +101,16 @@ export const updateMe = async (req, res) => {
     }
 
     await user.save();
-   
-    const updatedUser = await User.findById(user._id).select("-password");
-    res.json(updatedUser);
 
+    const updatedUser = await User.findById(user._id).select('-password');
+    res.json(updatedUser);
   } catch (err) {
-    console.error("updateMe error:", err);
+    console.error('updateMe error:', err);
 
     if (err.code === 11000) {
-      return res.status(400).json({ message: "Email already in use" });
+      return res.status(400).json({ message: 'Email already in use' });
     }
 
-    return res.status(500).json({ message: "Server error" });
+    return res.status(500).json({ message: 'Server error' });
   }
 };
-
-
-// create a login controller with email validation, bcrypt compare and jwt token
-
-

@@ -8,6 +8,7 @@ const chatSchema = new mongoose.Schema(
     groupAdmin: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     admins: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     avatar: { type: String, default: '' },
+    chatTheme: { type: String, default: 'default' },
     latestMessage: { type: mongoose.Schema.Types.ObjectId, ref: 'Message' },
   },
   { timestamps: true }

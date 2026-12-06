@@ -212,6 +212,24 @@ export const deleteGroup = createAsyncThunk(
   }
 );
 
+export const updateChatTheme = createAsyncThunk(
+  "chat/updateChatTheme",
+  async ({ chatId, chatTheme }, { getState, rejectWithValue }) => {
+    const token = getState().auth.token;
+    if (!token) return rejectWithValue("Not authenticated");
+    try {
+      const { data } = await axios.put(
+        `${API_BASE_URL}/api/chats/theme`,
+        { chatId, chatTheme },
+        getAuthConfig(token)
+      );
+      return data;
+    } catch {
+      return rejectWithValue("Failed to update chat theme");
+    }
+  }
+);
+
 const chatSlice = createSlice({
   name: "chat",
   initialState: {
@@ -265,6 +283,17 @@ const chatSlice = createSlice({
             unreadCount: isSelectedChat ? 0 : 1,
           });
         }
+      }
+    },
+    applyChatThemeUpdate(state, action) {
+      const updated = action.payload;
+      if (!updated?._id) return;
+      const idx = state.chats.findIndex((c) => c._id === updated._id);
+      if (idx !== -1) {
+        state.chats[idx] = { ...state.chats[idx], chatTheme: updated.chatTheme };
+      }
+      if (state.selectedChat?._id === updated._id) {
+        state.selectedChat = { ...state.selectedChat, chatTheme: updated.chatTheme };
       }
     },
   },
@@ -418,10 +447,18 @@ const chatSlice = createSlice({
       })
       .addCase(deleteGroup.rejected, (state, action) => {
         state.error = action.payload;
+      })
+      .addCase(updateChatTheme.fulfilled, (state, action) => {
+        const updatedChat = action.payload;
+        if (!updatedChat?._id) return;
+        const idx = state.chats.findIndex((c) => c._id === updatedChat._id);
+        if (idx !== -1) state.chats[idx] = updatedChat;
+        if (state.selectedChat && state.selectedChat._id === updatedChat._id) {
+          state.selectedChat = updatedChat;
+        }
       });
   },
 });
 
-// ✅ CORRECTED exports. The thunk is exported directly, not from slice.actions
-export const { setSelectedChat, addIncomingMessage } = chatSlice.actions;
+export const { setSelectedChat, addIncomingMessage, applyChatThemeUpdate } = chatSlice.actions;
 export default chatSlice.reducer;
