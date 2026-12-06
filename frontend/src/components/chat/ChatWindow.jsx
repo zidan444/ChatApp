@@ -211,19 +211,6 @@ const ChatWindow = ({
 
               <button
                 type="button"
-                className="ym-icon-btn"
-                onClick={() => onStartCall("video")}
-                title="Video Call"
-                aria-label="Video Call"
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                  <rect x="2" y="6" width="14" height="12" rx="2" stroke="currentColor" strokeWidth="2" />
-                  <path d="M16 10L22 7V17L16 14V10Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-                </svg>
-              </button>
-
-              <button
-                type="button"
                 className="ym-icon-btn ym-mobile-info-btn"
                 onClick={onToggleMobileContactDrawer}
                 title="Contact Info"
